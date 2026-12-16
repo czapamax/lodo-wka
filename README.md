@@ -56,3 +56,10 @@ Settings → Pages → Deploy from a branch → `main`, `/ (root)`. Adres: `http
 ## Szczegółowe przepisy
 
 `data/recipes-detail.js` zawiera rozbudowane kroki, wskazówki i zasady bezpieczeństwa żywności. `index.html` przyjmuje z niego tylko pola opisowe (`prep, cook, steps, tip, store, safety, intro, verified`), więc plik nie może zmienić składników ani alergenów. Wszystkie 60 przepisów to **przepisy robocze** (`verified:false`), niesprawdzone przez dietetyka lub kucharza.
+
+## Profile domowników i zgoda (v7)
+
+- Każdy domownik ma własną dietę, alergie i nielubiane produkty (Więcej → Domownicy → „Dieta i alergie”). Nieustawiony profil używa ustawień z ankiety, więc nikt nie zostaje bez filtra.
+- Na ekranie Przepisy wybierasz, dla kogo gotujesz. Przepis niezgodny z którąkolwiek wybraną osobą jest ukrywany, a ostrzeżenie podaje imię osoby.
+- Przy pierwszym uruchomieniu (i po zmianie `CONSENT_V`) trzeba zaakceptować zastrzeżenia. Data i wersja zgody są zapisane lokalnie. Pełny tekst jest w Więcej → Zastrzeżenia i zgoda (stała `TERMS` w `index.html`).
+- Teksty zastrzeżeń są wersją roboczą i **przed publiczną premierą powinien je sprawdzić prawnik** (regulamin, polityka prywatności, dane o zdrowiu).
