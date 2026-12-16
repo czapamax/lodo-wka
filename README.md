@@ -63,3 +63,11 @@ Settings → Pages → Deploy from a branch → `main`, `/ (root)`. Adres: `http
 - Na ekranie Przepisy wybierasz, dla kogo gotujesz. Przepis niezgodny z którąkolwiek wybraną osobą jest ukrywany, a ostrzeżenie podaje imię osoby.
 - Przy pierwszym uruchomieniu (i po zmianie `CONSENT_V`) trzeba zaakceptować zastrzeżenia. Data i wersja zgody są zapisane lokalnie. Pełny tekst jest w Więcej → Zastrzeżenia i zgoda (stała `TERMS` w `index.html`).
 - Teksty zastrzeżeń są wersją roboczą i **przed publiczną premierą powinien je sprawdzić prawnik** (regulamin, polityka prywatności, dane o zdrowiu).
+
+## Dowolny produkt i zgodność z przepisami (v8)
+
+- Katalog składników (`INGR`) obejmuje ponad 200 pozycji i rodzajów (mięsa, ryby, owoce morza, nabiał, warzywa, owoce, makarony, ryże, kasze, sosy). Nazwy takie jak „stek wołowy” czy „łosoś atlantycki” są sprowadzane do składnika, którego używa przepis (funkcja `canon`).
+- Produkt, którego nie ma w katalogu, można dodać zawsze. W lodówce pojawia się wtedy baner „Dotknij, aby uzupełnić”: wybierasz rodzaj, kategorię, alergeny albo „nie znam składu” i opcjonalnie składnik, który produkt zastępuje w przepisach. Zapis trafia do `S.custom` i działa od razu.
+- Produkt bez opisu przy ustawionych alergiach jest oznaczony jako „nieznany skład”. Opcja „nie znam składu” traktuje go jak potencjalny alergen.
+- Jeśli produkt z lodówki (np. mleko owsiane zamiast mleka) wnosi alergen, którego nie ma w przepisie, na ekranie przepisu pojawia się ostrzeżenie.
+- Dodano 10 przepisów z wołowiną, schabem, indykiem, dorszem, krewetkami, tofu, fasolą, dynią i mięsem mielonym (r61–r70).
