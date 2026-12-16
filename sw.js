@@ -1,5 +1,5 @@
 /* Lodówkowo – service worker: działanie offline. Żądania do innych domen nie są przechwytywane ani zapisywane. */
-const V = 'lodowkowo-v7';
+const V = 'lodowkowo-v8';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'vendor/zxing.min.js', 'data/recipes-detail.js', 'data/products.js'];
 
 self.addEventListener('install', e => {

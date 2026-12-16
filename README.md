@@ -75,3 +75,7 @@ Settings → Pages → Deploy from a branch → `main`, `/ (root)`. Adres: `http
 ## Lista 300 produktów (v9)
 
 `data/products.js` zawiera 300 typowych produktów. Każdy ma kategorię aplikacji, składnik, który widzą przepisy, alergeny, „może zawierać”, rodzaj (mięso, ryba, nabiał…), typowy termin ważności oraz domyślną jednostkę i ilość. W oknie „Dodaj produkt” przycisk „Wybierz z listy produktów” pokazuje je według kategorii z wyszukiwarką, a wpisywanie nazwy podpowiada tę samą listę. Aby dodać kolejny produkt, dopisz wiersz w tym pliku.
+
+## Lista zakupów z katalogiem (v10)
+
+Lista zakupów korzysta z tego samego katalogu produktów co lodówka: podpowiedzi nazw, przycisk „Z listy produktów” (można dodać kilka naraz), ilość i jednostka (podpowiadane z katalogu), grupowanie według kategorii oraz ostrzeżenia o alergenach i nieznanym składzie.

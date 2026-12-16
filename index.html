@@ -361,7 +361,7 @@ function addProduct(o){const ex=S.products.find(p=>norm(p.name)===norm(o.name)&&
   if(ex){const[a]=toBase(ex.qty,ex.unit),[b]=toBase(o.qty,o.unit);const t=a+b;ex.qty=ex.unit==='kg'||ex.unit==='l'?t/1000:t;ex.price=(ex.price||0)+(o.price||0)}
   else S.products.push({id:uid('p'),price:0,...o})}
 function addShopping(name,qty,unit,src){const ex=S.shopping.find(s=>!s.done&&norm(s.name)===norm(name));
-  if(ex){if(ex.unit===unit)ex.qty=Math.max(ex.qty,qty);return false}S.shopping.push({id:uid('s'),name,qty,unit,done:false,src});return true}
+  if(ex){if(ex.unit===unit)ex.qty=Math.max(ex.qty,qty);return false}S.shopping.push({id:uid('s'),name,qty,unit,cat:catOf(name),done:false,src});return true}
 function missingToList(a){let n=0;a.missing.forEach(i=>{let q=i.missingB,u=i.bu;if(u==='g'&&q>=1000){q=q/1000;u='kg'}if(addShopping(i.name.charAt(0).toUpperCase()+i.name.slice(1),Math.ceil(q*10)/10,u,a.r.t))n++});save();return n}
 
 /* ---------- Ikony ---------- */
@@ -808,11 +808,15 @@ planner(){const days=[...Array(7)].map((_,i)=>addDays(i));
    <button class="btn pri full" style="margin-top:10px" onclick="A.planToList()">🛒 Uzupełnij listę zakupów</button></div>${inner}`}},
 
 shopping(){const todo=S.shopping.filter(s=>!s.done),done=S.shopping.filter(s=>s.done);
-  const item=s=>`<div class="li ${s.done?'done':''}"><input type="checkbox" class="chk" ${s.done?'checked':''} onchange="A.shopToggle('${s.id}')"><div class="grow"><b class="nm">${esc(s.name)}</b><div class="tiny mut">${s.qty?fmtQ(s.qty,s.unit)+' · ':''}${esc(s.src)}</div></div><button class="btn sm ghost" onclick="A.shopDel('${s.id}')" aria-label="Usuń">🗑</button></div>`;
+  const warn=n=>{const c=prodConflicts(n);if(c.length)return `<div class="tiny" style="color:var(--bad);font-weight:700">⚠️ alergen: ${esc(c.join(', '))}</div>`;return !isKnown(n)&&profiles().some(x=>x.allergies.length)?'<div class="tiny" style="color:var(--warn);font-weight:700">❓ nieznany skład, sprawdź etykietę</div>':''};
+  const item=s=>`<div class="li ${s.done?'done':''}"><input type="checkbox" class="chk" ${s.done?'checked':''} onchange="A.shopToggle('${s.id}')"><div class="grow"><b class="nm">${esc(s.name)}</b><div class="tiny mut">${s.qty?fmtQ(s.qty,s.unit)+' · ':''}${esc(s.src)}</div>${warn(s.name)}</div><button class="btn sm ghost" onclick="A.shopDel('${s.id}')" aria-label="Usuń">🗑</button></div>`;
+  const grouped=l=>CATS.map(c=>[c,l.filter(x=>(x.cat||catOf(x.name))===c.n)]).filter(([c,a])=>a.length).map(([c,a])=>`<div class="tiny mut" style="margin:10px 2px 4px;font-weight:700">${c.e} ${c.n}</div>${a.map(item).join('')}`).join('');
   return{title:'Lista zakupów',body:`
-   <div class="row" style="margin-bottom:12px"><input class="in grow" id="shopIn" placeholder="Dodaj produkt, np. marchew" onkeydown="if(event.key==='Enter')A.shopAdd()"><button class="btn pri" onclick="A.shopAdd()">＋</button></div>
+   <datalist id="suggShop">${suggOptions()}</datalist>
+   <div class="row" style="margin-bottom:8px"><input class="in grow" id="shopIn" list="suggShop" placeholder="Dodaj produkt, np. marchew" oninput="A.shopAuto(this.value)" onkeydown="if(event.key==='Enter')A.shopAdd()"><button class="btn pri" onclick="A.shopAdd()">＋</button></div>
+   <div class="row" style="margin-bottom:12px"><input class="in" id="shopQ" type="number" min="0" step="any" inputmode="decimal" placeholder="ilość" oninput="this.dataset.touched=1" style="width:28%"><select class="in" id="shopU" style="width:26%">${UNITS.map(u=>`<option>${u}</option>`).join('')}</select><button class="btn sec grow sm" onclick="A.shopPickOpen()">📋 Z listy produktów</button></div>
    <div class="h2" style="margin-top:6px">Do kupienia <span class="tag">${todo.length}</span></div>
-   ${todo.length?todo.map(item).join(''):'<div class="card mut small">Lista jest pusta. Brakujące składniki z przepisów trafią tu jednym kliknięciem.</div>'}
+   ${todo.length?grouped(todo):'<div class="card mut small">Lista jest pusta. Brakujące składniki z przepisów trafią tu jednym kliknięciem.</div>'}
    ${done.length?`<div class="h2">Kupione <span class="tag g">${done.length}</span></div>${done.map(item).join('')}
     <button class="btn pri full" onclick="A.shopToFridge()">🧊 Przenieś kupione do lodówki</button><button class="btn ghost full" style="margin-top:8px" onclick="A.shopClear()">Wyczyść kupione</button>`:''}`}},
 
@@ -941,6 +945,7 @@ const GENERIC=new Set(['mięso','sos w słoiku']);
 const isKnown=name=>{const n=ingNorm(name);if(S.custom&&S.custom[n])return true;const e=ingInfo(name);return !!e&&!GENERIC.has(e.key)};
 const unknownProducts=()=>{const seen=new Set(),out=[];S.products.forEach(p=>{const n=ingNorm(p.name);if(n&&!seen.has(n)&&!isKnown(p.name)){seen.add(n);out.push(p.name)}});return out};
 const PLIST=typeof PRODUCTS!=='undefined'?PRODUCTS.map(([name,cat,key,al,may,kind,days,unit,qty],i)=>({i,name,cat,al:al?al.split(','):[],days,unit,qty})):[];
+const suggOptions=()=>[...new Set([...INGR.map(e=>e.key),...PLIST.map(e=>e.name),...RECIPES.flatMap(r=>r.ing.map(i=>i[0]))])].sort((a,b)=>a.localeCompare(b,'pl')).map(n=>`<option value="${esc(n.charAt(0).toUpperCase()+n.slice(1))}">`).join('');
 function pickList(s){const q=norm(s.q||'');const l=PLIST.filter(e=>q?norm(e.name).includes(q):e.cat===s.cat);
   if(!l.length)return '<div class="empty small mut">Brak wyników. Wpisz nazwę ręcznie.</div>';
   return l.map(e=>{const al=[...e.al.map(a=>ALGNAME[a]||a)];
@@ -994,11 +999,11 @@ function sheetView(){const s=U.sheet;if(!s)return '';let h='';
      <p class="tiny mut" style="margin-top:12px">To pomoc, a nie gwarancja bezpieczeństwa. Zawsze czytaj skład na opakowaniu. Przy ciężkiej alergii skonsultuj się z lekarzem.</p>
      <button class="btn pri full" onclick="A.profSave()">✓ Zapisz</button><button class="btn ghost full" style="margin-top:8px" onclick="A.profReset()">Użyj ustawień z ankiety</button>`}
   if(s.type==='catpick'){
-    h=`<h3>Wybierz produkt</h3><div class="row" style="margin-top:8px"><button class="btn ghost sm" onclick="A.pickBack()">← Wróć</button></div>
+    h=`<h3>Wybierz produkt</h3><div class="row" style="margin-top:8px"><button class="btn ghost sm" onclick="A.pickBack()">${s.mode==='shop'?'✓ Gotowe':'← Wróć'}</button></div>
      <input class="in" id="pkQ" placeholder="Szukaj na liście…" value="${esc(s.q)}" oninput="A.pkSearch(this.value)" style="margin-top:8px">
      <div class="chips wrap" style="margin-top:8px">${CATS.map(c=>`<button class="chip ${s.cat===c.n&&!s.q?'on':''}" onclick="A.pkCat('${c.n}')">${c.e} ${c.n}</button>`).join('')}</div>
      <div id="pkList" style="margin-top:8px;max-height:48vh;overflow:auto">${pickList(s)}</div>
-     <p class="tiny mut" style="margin-top:8px">Nie ma Twojego produktu? Wróć i wpisz nazwę ręcznie, a potem uzupełnij jego opis.</p>`}
+     <p class="tiny mut" style="margin-top:8px">${s.mode==='shop'?'Dotknij produktu, aby dodać go do listy. Możesz dodać kilka.':'Nie ma Twojego produktu? Wróć i wpisz nazwę ręcznie, a potem uzupełnij jego opis.'}</p>`}
   if(s.type==='ident'){const d=s.draft;
     h=`<h3>Co to za produkt?</h3><p class="mut small" style="margin:0"><b>${esc(s.name)}</b> nie ma jeszcze w naszej bazie. Powiedz nam kilka rzeczy, a przepisy będą z nim współpracować, a filtr alergii będzie wiedział, czego unikać.</p>
      <label class="lb" style="margin-top:12px">Rodzaj</label><div class="chips wrap">${[['','🌱 Roślinny lub inny'],['mięso','🥩 Mięso'],['ryba','🐟 Ryba lub owoce morza'],['nab','🥛 Nabiał'],['jaj','🥚 Jajka']].map(([k,l])=>`<button class="chip ${d.kind===k?'on':''}" onclick="A.idSet('kind','${k}')">${l}</button>`).join('')}</div>
@@ -1100,7 +1105,10 @@ const A={
     if(p){p.exp=v;toast('📅 Zaktualizowano datę: '+p.name)}else{const n=($('#dtName').value||'Produkt').trim();addProduct({name:n,qty:1,unit:'szt',cat:catOf(n),exp:v,owner:'wspolne',price:0});toast('✓ Dodano: '+n)}
     save();U.cam={mode:'date',phase:'aim',results:[],target:'',date:''};A.tab('fridge')},
   // lista zakupów
-  shopAdd(){const v=$('#shopIn').value.trim();if(!v)return;addShopping(v.charAt(0).toUpperCase()+v.slice(1),0,'szt','ręcznie');save();render();setTimeout(()=>$('#shopIn')&&$('#shopIn').focus(),0)},
+  shopAuto(v){const e=PNAME.get(ingNorm(v));if(e){const q=$('#shopQ'),u=$('#shopU');if(q&&!q.dataset.touched)q.value=e.qty;if(u&&UNITS.includes(e.unit))u.value=e.unit}},
+  shopPickOpen(){U.sheet={type:'catpick',mode:'shop',cat:'Nabiał',q:'',prev:null};render()},
+  shopAdd(){const v=$('#shopIn').value.trim();if(!v)return;const e=PNAME.get(ingNorm(v));const qv=parseFloat(($('#shopQ')||{}).value);const q=qv>0?qv:(e?e.qty:0);const u=qv>0||!e?(($('#shopU')||{}).value||'szt'):e.unit;
+    addShopping(v.charAt(0).toUpperCase()+v.slice(1),q,q?u:'szt','ręcznie');save();render();setTimeout(()=>$('#shopIn')&&$('#shopIn').focus(),0)},
   shopToggle(id){const s=S.shopping.find(x=>x.id===id);s.done=!s.done;save();render()},
   shopDel(id){const snap=snapshot();S.shopping=S.shopping.filter(x=>x.id!==id);save();toast('Usunięto z listy',restore(snap));render()},
   shopClear(){const snap=snapshot();S.shopping=S.shopping.filter(x=>!x.done);save();toast('Wyczyszczono kupione',restore(snap));render()},
@@ -1120,10 +1128,10 @@ const A={
   pickOpen(){const sh=U.sheet;const d=sh.draft;const g=id=>document.getElementById(id);
     if(g('fName'))d.name=g('fName').value;if(g('fQty'))d.qty=parseFloat(g('fQty').value)||1;if(g('fUnit'))d.unit=g('fUnit').value;if(g('fPrice'))d.price=g('fPrice').value;if(g('fExp')){d.exp=g('fExp').value}
     U.sheet={type:'catpick',cat:'Nabiał',q:'',prev:sh};render()},
-  pickBack(){U.sheet=U.sheet.prev;render()},
+  pickBack(){if(U.sheet.mode==='shop'){U.sheet=null}else U.sheet=U.sheet.prev;render()},
   pkCat(c){U.sheet.cat=c;U.sheet.q='';render()},
   pkSearch(v){U.sheet.q=v;const el=document.getElementById('pkList');if(el)el.innerHTML=icons(pickList(U.sheet))},
-  pickPut(i){const e=PLIST[i];const prev=U.sheet.prev,d=prev.draft;d.name=e.name;d.cat=e.cat;if(UNITS.includes(e.unit))d.unit=e.unit;d.qty=e.qty;d.exp=addDays(e.days);prev.expTouched=false;U.sheet=prev;render()},
+  pickPut(i){const e=PLIST[i];if(U.sheet.mode==='shop'){const added=addShopping(e.name,e.qty,UNITS.includes(e.unit)?e.unit:'szt','z listy');save();toast(added?'Dodano: '+e.name:'Już jest na liście: '+e.name);return}const prev=U.sheet.prev,d=prev.draft;d.name=e.name;d.cat=e.cat;if(UNITS.includes(e.unit))d.unit=e.unit;d.qty=e.qty;d.exp=addDays(e.days);prev.expTouched=false;U.sheet=prev;render()},
   identOpen(){const l=unknownProducts();if(!l.length){U.sheet=null;render();return}const name=l[0],ei=ingInfo(name);
     U.sheet={type:'ident',name,left:l.length,draft:{kind:'',cat:catOf(name)||'Inne',al:[],unknownAl:false,as:''}};render()},
   idSet(k,v){U.sheet.draft[k]=v;if(k==='unknownAl'&&v)U.sheet.draft.al=[];render()},
