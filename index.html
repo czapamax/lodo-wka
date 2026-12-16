@@ -280,7 +280,7 @@ const P=(name,q,u,cat,d,owner,price)=>({id:uid('p'),name,qty:q,unit:u,cat,exp:ad
 function seed(){return{
   v:4,onboarded:false,premium:false,me:'m1',
   members:[{id:'m1',name:'Ja',e:'🙂'},{id:'m2',name:'Ola',e:'👩'},{id:'m3',name:'Kuba',e:'🧑'}],
-  prefs:{people:2,diet:'all',allergies:[],dislikes:[]},
+  prefs:{people:2,diet:'all',allergies:[],dislikes:[],who:'',time:0,level:'ok',budget:0,notif:true},
   products:[
     P('Mleko',1,'l','Nabiał',2,'wspolne',3.6),P('Jajka',10,'szt','Nabiał',9,'wspolne',11),P('Ser żółty',200,'g','Nabiał',5,'m2',7.5),
     P('Jogurt naturalny',400,'g','Nabiał',1,'m1',4.2),P('Masło',200,'g','Nabiał',20,'wspolne',7.9),P('Śmietana 18%',200,'ml','Nabiał',4,'wspolne',3.5),
@@ -299,7 +299,7 @@ function seed(){return{
 };}
 let S;
 try{S=JSON.parse(localStorage.getItem('lodowkowo'));if(!S||S.v!==4)S=seed()}catch(e){S=seed()}
-S.opts=S.opts||{off:false};S.eanMemo=S.eanMemo||{};S.receipts=S.receipts||[];S.alerts=S.alerts||{on:true,days:3,time:'18:00'};
+S.opts=S.opts||{off:false};S.eanMemo=S.eanMemo||{};S.receipts=S.receipts||[];S.prefs=Object.assign({who:'',time:0,level:'ok',budget:0,notif:true},S.prefs);if(S.prefs.diet!=='all')S.prefs.diet='wege';S.alerts=S.alerts||{on:true,days:3,time:'18:00'};
 const save=()=>{try{localStorage.setItem('lodowkowo',JSON.stringify(S))}catch(e){}};
 const U={expPeriod:'month',expOpen:null,screen:'start',params:{},stack:[],sheet:null,q:'',cat:'Wszystkie',own:'all',rf:{time:0,diff:'all'},showRest:false,survey:false,sv:null,svStep:0,
   cam:{mode:'barcode',phase:'aim',results:[],target:'',date:''},stream:null,camErr:'',scanT:null,installEvt:null};
@@ -508,23 +508,36 @@ function render(){
 /* ---------- Ankieta ---------- */
 const ALG=[['gluten','🌾','Gluten'],['laktoza','🥛','Laktoza'],['jaja','🥚','Jaja'],['orzechy','🥜','Orzechy'],['ryby','🐟','Ryby']];
 const DISL=['cebula','papryka','szpinak','grzyby','ryby','oliwki','cukinia','ciecierzyca'];
+const SV_N=9;
 function surveyView(){
   if(!U.sv)U.sv=JSON.parse(JSON.stringify(S.prefs));const sv=U.sv,st=U.svStep;
+  const opt=(key,v,i,l,sub,fn)=>`<button class="opt ${sv[key]===v?'on':''}" onclick="${fn||`A.svSet('${key}',${JSON.stringify(v).replace(/"/g,'&quot;')})`}"><span class="i">${i}</span><span style="flex:1;text-align:left">${l}${sub?`<br><span class="small mut" style="font-weight:500">${sub}</span>`:''}</span></button>`;
   const steps=[
-   ()=>`<div style="font-size:56px;color:var(--g)">🧊🥕</div><h2>Witaj w Lodówkowie!</h2><p class="mut">3 krótkie pytania, żeby przepisy pasowały do Ciebie. Zajmie to 20 sekund.</p>
-     <label class="lb" style="margin-top:22px">Ile osób je w domu?</label>
-     <div class="stepper"><button onclick="A.svPeople(-1)" aria-label="Mniej">−</button><b>${sv.people}</b><button onclick="A.svPeople(1)" aria-label="Więcej">+</button></div>
-     <p class="mut small" style="text-align:center">Na tyle porcji przeliczymy przepisy.</p>`,
+   ()=>`<div style="font-size:48px;color:var(--g)">🧊🥕</div><h2>Witaj w Lodówkowie!</h2><p class="mut">${SV_N} krótkich pytań (około minuty), żeby przepisy i podsumowania pasowały do Ciebie. Wszystko możesz pominąć i zmienić później.</p>
+     <label class="lb" style="margin-top:18px">Dla kogo gotujesz?</label>
+     ${[['solo','🎓','Dla siebie','Mieszkam sam lub sama'],['wsp','🏠','Ze współlokatorami','Wspólna lodówka na stancji'],['para','👫','Dla pary',''],['rodzina','👨‍👩‍👧','Dla rodziny z dziećmi','']].map(([k,i,l,sub])=>opt('who',k,i,l,sub,`A.svWho('${k}')`)).join('')}`,
+   ()=>`<h2>Ile osób je w domu?</h2><p class="mut">Na tyle porcji przeliczymy przepisy.</p>
+     <div class="stepper"><button onclick="A.svPeople(-1)" aria-label="Mniej">−</button><b>${sv.people}</b><button onclick="A.svPeople(1)" aria-label="Więcej">+</button></div>`,
    ()=>`<h2>Jak się odżywiasz?</h2><p class="mut">Pokażemy tylko pasujące dania.</p><div style="margin-top:16px">
-     ${[['all','🍽️','Jem wszystko'],['wege','🥦','Wegetariańsko'],['wegan','🌱','Wegańsko']].map(([k,i,l])=>`<button class="opt ${sv.diet===k?'on':''}" onclick="A.svSet('diet','${k}')"><span class="i">${i}</span>${l}</button>`).join('')}</div>
-     <label class="lb">Alergie i nietolerancje</label><div class="chips wrap">${ALG.map(([k,i,l])=>`<button class="chip ${sv.allergies.includes(k)?'on':''}" onclick="A.svToggle('allergies','${k}')">${i} ${l}</button>`).join('')}</div>`,
+     ${[['all','🍽️','Jem wszystko'],['wege','🥦','Wegetariańsko']].map(([k,i,l])=>opt('diet',k,i,l)).join('')}</div>`,
+   ()=>`<h2>Alergie i nietolerancje</h2><p class="mut">Ukryjemy dania z tymi składnikami. Jeśli nic Ci nie szkodzi, dotknij „Dalej”.</p><div class="chips wrap" style="margin-top:16px">${ALG.map(([k,i,l])=>`<button class="chip ${sv.allergies.includes(k)?'on':''}" onclick="A.svToggle('allergies','${k}')">${i} ${l}</button>`).join('')}</div>
+     <p class="tiny mut" style="margin-top:14px">To tylko filtr pomocniczy. Zawsze czytaj skład na opakowaniu.</p>`,
    ()=>`<h2>Czego nie lubisz?</h2><p class="mut">Pominiemy przepisy z tymi produktami.</p>
      <div class="chips wrap" style="margin-top:16px">${[...new Set([...DISL,...sv.dislikes])].map(k=>`<button class="chip ${sv.dislikes.includes(k)?'on':''}" onclick="A.svToggle('dislikes','${esc(k)}')">${esc(k)}</button>`).join('')}</div>
-     <div class="row" style="margin-top:12px"><input class="in grow" id="svDis" placeholder="Wpisz inny produkt…" onkeydown="if(event.key==='Enter')A.svAddDis()"><button class="btn sec" onclick="A.svAddDis()">Dodaj</button></div>`];
-  return `<div class="survey"><div class="row"><div class="prog grow">${steps.map((_,i)=>`<i class="${i<=st?'on':''}"></i>`).join('')}</div>
+     <div class="row" style="margin-top:12px"><input class="in grow" id="svDis" placeholder="Wpisz inny produkt…" onkeydown="if(event.key==='Enter')A.svAddDis()"><button class="btn sec" onclick="A.svAddDis()">Dodaj</button></div>`,
+   ()=>`<h2>Ile masz czasu na gotowanie?</h2><p class="mut">W tygodniu, na jedno danie. Ustawimy filtr w przepisach.</p><div style="margin-top:16px">
+     ${[[15,'⚡','Do 15 minut'],[30,'⏱️','Do 30 minut'],[60,'🕐','Do godziny'],[0,'🍲','Bez limitu']].map(([v,i,l])=>opt('time',v,i,l)).join('')}</div>`,
+   ()=>`<h2>Jak gotujesz?</h2><p class="mut">Na tej podstawie dobierzemy trudność dań.</p><div style="margin-top:16px">
+     ${[['new','🌱','Dopiero się uczę','Pokażemy łatwe przepisy'],['ok','👩‍🍳','Daję radę','Każdy poziom'],['pro','🔥','Lubię wyzwania','Każdy poziom']].map(([v,i,l,sub])=>opt('level',v,i,l,sub)).join('')}</div>`,
+   ()=>`<h2>Ile wydajesz na jedzenie?</h2><p class="mut">Tygodniowy budżet na zakupy spożywcze. Pokażemy, ile z niego zużyłeś. To nieobowiązkowe.</p>
+     <div class="chips wrap" style="margin-top:16px">${[[0,'Nie ustawiam'],[100,'100 zł'],[200,'200 zł'],[300,'300 zł'],[500,'500 zł']].map(([v,l])=>`<button class="chip ${sv.budget===v?'on':''}" onclick="A.svSet('budget',${v})">${l}</button>`).join('')}</div>
+     <label class="lb">Inna kwota (zł tygodniowo)</label><input class="in" type="number" min="0" step="10" inputmode="numeric" value="${[0,100,200,300,500].includes(sv.budget)?'':sv.budget}" placeholder="np. 250" onchange="A.svSet('budget',Math.max(0,Math.round(parseFloat(this.value)||0)))">`,
+   ()=>`<h2>Przypominać o kończących się produktach?</h2><p class="mut">Powiemy, co się psuje, i podpowiemy danie. Zgodę na powiadomienia systemowe poprosimy osobno.</p><div style="margin-top:16px">
+     ${[[true,'🔔','Tak, przypominaj'],[false,'🔕','Nie, dziękuję']].map(([v,i,l])=>opt('notif',v,i,l)).join('')}</div>`];
+  return `<div class="survey"><div class="row"><div class="prog grow" title="Pytanie ${st+1} z ${SV_N}">${steps.map((_,i)=>`<i class="${i<=st?'on':''}"></i>`).join('')}</div>
     <button class="btn sm ghost" style="margin:-14px 0 0 10px" onclick="A.svSkip()">Pomiń</button></div>
     <div style="flex:1;overflow:auto">${steps[st]()}</div>
-    <div class="row">${st>0?'<button class="btn ghost" onclick="A.svStep(-1)">Wstecz</button>':''}<button class="btn pri grow" onclick="A.svStep(1)">${st<2?'Dalej':'Gotowe – pokaż lodówkę'}</button></div></div>`}
+    <div class="row">${st>0?'<button class="btn ghost" onclick="A.svStep(-1)">Wstecz</button>':''}<button class="btn pri grow" onclick="A.svStep(1)">${st<SV_N-1?'Dalej':'Gotowe – pokaż lodówkę'}</button></div></div>`}
 
 /* ---------- Ekrany ---------- */
 function recipeCard(a,mode){const r=a.r,fav=S.favs.includes(r.id);
@@ -656,6 +669,7 @@ expenses(){const st=expStats(),per=U.expPeriod,cats=expByCat(per),catTot=cats.re
    ${demo?`<div class="banner" onclick="A.clearDemoReceipts()">🧪 <span style="flex:1">W liście są przykładowe paragony. Dotknij, aby je usunąć.</span></div>`:''}
    <div class="hero"><div class="big">🧾</div><div class="small" style="opacity:.9;font-weight:700">Wydano w tym miesiącu</div><h3 style="font-size:32px">${zl(st.month)}</h3>
     <div class="small">${diff===null?'Brak danych z poprzedniego miesiąca':diff>0?'o '+zl(diff)+' więcej niż w poprzednim miesiącu':diff<0?'o '+zl(-diff)+' mniej niż w poprzednim miesiącu':'tyle samo co w poprzednim miesiącu'}</div></div>
+   ${S.prefs.budget>0?(()=>{const lim=Math.round(S.prefs.budget*52/12),pc=st.month/lim*100;return `<div class="card"><div class="row"><b class="grow small">Limit miesięczny</b><b class="small" style="color:${pc>=100?'var(--bad)':pc>=80?'var(--warn)':'var(--g3)'}">${zl(st.month)} z ${zl(lim)}</b></div><div style="height:9px;background:var(--g2);border-radius:5px;margin-top:8px"><div style="height:100%;width:${Math.min(100,pc)}%;background:${pc>=100?'var(--bad)':pc>=80?'var(--warn)':'var(--g)'};border-radius:5px"></div></div><div class="tiny mut" style="margin-top:6px">${pc>=100?'Przekroczono limit o '+zl(st.month-lim):'Zostało '+zl(lim-st.month)+' ('+Math.round(100-pc)+'%)'} · budżet ${zl(S.prefs.budget)} tygodniowo × 52 / 12 · <a href="#" style="color:var(--g3);font-weight:700" onclick="A.openSurvey();return false">zmień</a></div></div>`})():''}
    <div class="row"><div class="stat"><b>${zl(st.week)}</b><span>ostatnie 7 dni</span></div><div class="stat"><b>${zl(st.total)}</b><span>łącznie (${st.n} ${st.n===1?'paragon':'paragonów'})</span></div></div>
    <div class="row" style="margin-top:4px"><button class="btn pri grow" onclick="A.scanReceipt()">🧾 Skanuj ${isPro()?'':'<span class="pro">PRO</span>'}</button><button class="btn sec grow" onclick="A.receiptSheet()">➕ Dodaj ręcznie</button></div>
    ${!st.n?`<div class="card" style="text-align:center;margin-top:12px"><b>Tu pojawią się Twoje wydatki</b><div class="mut small" style="margin:6px 0 12px">Zeskanuj paragon albo dodaj kwotę ręcznie. Paragon ze skanu zapisuje się sam razem z produktami do lodówki.</div><button class="btn sec full" onclick="A.demoReceipts()">Pokaż przykładowe dane</button></div>`:`
@@ -718,7 +732,7 @@ more(){const it=(sc,i,l,sub,pro)=>`<div class="li" onclick="A.go('${sc}')"><div 
    ${it('favs','❤️','Ulubione',S.favs.length+' przepisów')}${it('shopping','🛒','Lista zakupów',S.shopping.filter(s=>!s.done).length+' do kupienia')}
    ${it('planner','📅','Planer posiłków','Tydzień obiadów i kolacji',1)}${it('savings','💚','Oszczędności','Ile jedzenia i pieniędzy uratowałeś',1)}${it('expenses','🧾','Wydatki','Paragony i podsumowanie wydanych pieniędzy')}
    ${it('members','👨‍👩‍👧','Domownicy',S.members.length+' osoby · wspólna lodówka')}${U.installEvt||isIOS()&&!isStandalone()?`<div class="li" onclick="A.install()"><div class="av">${ic('download')}</div><div class="grow"><b>Zainstaluj aplikację</b><div class="tiny mut">Dodaj Lodówkowo do ekranu głównego</div></div><span class="mut">›</span></div>`:''}${it('privacy','🔒','Prywatność i dane','Gdzie są dane, aparat, Open Food Facts')}${it('settings','🔔','Powiadomienia',S.alerts.on?'alerty '+S.alerts.days+' dni przed końcem ważności':'wyłączone')}${it('premium','👑','Premium',isPro()?'Aktywne':'Odblokuj wszystkie funkcje')}
-   <div class="li" onclick="A.openSurvey()"><div class="av">📝</div><div class="grow"><b>Preferencje (ankieta)</b><div class="tiny mut">Domownicy, dieta, alergie, nielubiane</div></div><span class="mut">›</span></div>
+   <div class="li" onclick="A.openSurvey()"><div class="av">📝</div><div class="grow"><b>Preferencje (ankieta)</b><div class="tiny mut">Domownicy, dieta, alergie, czas, budżet</div></div><span class="mut">›</span></div>
    <div class="li"><div class="av">🧪</div><div class="grow"><b>Premium – tryb testowy</b><div class="tiny mut">Przełącznik dla testów prototypu</div></div><button class="switch ${isPro()?'on':''}" onclick="A.setPro(${!isPro()})"></button></div>
    <div class="li" onclick="A.reset()"><div class="av">↺</div><div class="grow"><b>Resetuj prototyp</b><div class="tiny mut">Przywraca dane przykładowe i ankietę</div></div></div></div>
    <p class="tiny mut" style="text-align:center;margin-top:16px">Lodówkowo · prototyp v1 · dane przykładowe</p>`}}
@@ -924,7 +938,8 @@ const A={
   svSet(k,v){U.sv[k]=v;render()},
   svToggle(k,v){const a=U.sv[k],i=a.indexOf(v);i>=0?a.splice(i,1):a.push(v);render()},
   svAddDis(){const v=norm($('#svDis').value);if(v&&!U.sv.dislikes.includes(v))U.sv.dislikes.push(v);render()},
-  svStep(d){if(d>0&&U.svStep===2){S.prefs=U.sv;A.svDone('✓ Zapisano preferencje – przepisy dopasowane');return}U.svStep=Math.max(0,U.svStep+d);render()},
+  svWho(k){const n={solo:1,wsp:3,para:2,rodzina:4}[k];U.sv.who=k;U.sv.people=n;render()},
+  svStep(d){if(d>0&&U.svStep===SV_N-1){S.prefs=U.sv;S.alerts.on=!!S.prefs.notif;U.rf.time=S.prefs.time||0;U.rf.diff=S.prefs.level==='new'?'Łatwy':'all';A.svDone('✓ Zapisano preferencje – przepisy dopasowane');return}U.svStep=Math.max(0,U.svStep+d);render()},
   svSkip(){A.svDone('Pominięto ankietę – możesz wrócić w „Więcej”')},
   svDone(msg){S.onboarded=true;U.survey=false;U.sv=null;U.svStep=0;save();U.stack=[];U.screen=U.screen||'start';render();toast(msg)},
   alertSet(k,v){S.alerts[k]=v;save();render()},
