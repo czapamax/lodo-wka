@@ -30,6 +30,7 @@ Po uruchomieniu z adresu https (np. GitHub Pages) aplikacja:
 - działa offline (service worker, `sw.js`),
 - używa prawdziwego aparatu i **skanuje kody kreskowe** (EAN-13/8, UPC; biblioteka ZXing w `vendor/`, licencja MIT),
 - wysyła powiadomienia systemowe o kończących się produktach (raz dziennie, przy otwarciu aplikacji),
+- **liczy wydatki**: paragon (ze skanu lub dodany ręcznie) zapisuje się w historii, a ekran „Wydatki” pokazuje sumę z miesiąca, 7 dni i całości, wykres 6 miesięcy oraz podział na kategorie (dane tylko na telefonie),
 - zna 60 przepisów, zamienniki składników i skrócone terminy dla otwartych opakowań.
 
 ### Prywatność
