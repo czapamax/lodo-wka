@@ -44,3 +44,15 @@ Po uruchomieniu z adresu https (np. GitHub Pages) aplikacja:
 ### GitHub Pages
 
 Settings → Pages → Deploy from a branch → `main`, `/ (root)`. Adres: `https://czapamax.github.io/lodo-wka/`.
+
+## Bezpieczeństwo alergii i diety
+
+- Odpowiedzi z ankiety (dieta, alergie, nielubiane) działają w całej aplikacji: przepisy, ulubione, planer, lista zakupów, zamienniki i lodówka.
+- Alergeny przepisu są **wyliczane ze składników** (katalog w `index.html`, obiekt `INGR`), a nie wpisywane ręcznie. Ręczne tagi są tylko dodatkiem.
+- Przetworzone produkty i przyprawy oznaczane są jako „może zawierać" (np. szynka, mieszanki przypraw).
+- Nierozpoznany składnik przy ustawionej alergii lub diecie wegetariańskiej blokuje przepis (zasada „lepiej zablokować niż przepuścić").
+- Aplikacja nie daje gwarancji. Zawsze trzeba czytać skład na opakowaniu. Ustawienia są jedne na cały dom.
+
+## Szczegółowe przepisy
+
+`data/recipes-detail.js` zawiera rozbudowane kroki, wskazówki i zasady bezpieczeństwa żywności. `index.html` przyjmuje z niego tylko pola opisowe (`prep, cook, steps, tip, store, safety, intro, verified`), więc plik nie może zmienić składników ani alergenów. Wszystkie 60 przepisów to **przepisy robocze** (`verified:false`), niesprawdzone przez dietetyka lub kucharza.

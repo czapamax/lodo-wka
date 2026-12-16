@@ -175,6 +175,7 @@ table.cmp td:nth-child(n+2){text-align:center;width:66px;font-weight:800}
   </aside>
 </div>
 <script src="vendor/zxing.min.js"></script>
+<script src="data/recipes-detail.js"></script>
 <script>
 "use strict";
 /* ---------- Pomocnicze ---------- */
@@ -199,7 +200,7 @@ const CATS=[{n:'Nabiał',e:'🥛',d:7},{n:'Mięso i ryby',e:'🍗',d:3},{n:'Warz
 const UNITS=['szt','g','kg','ml','l','opak'];
 const EMO={mleko:'🥛',jaj:'🥚',ser:'🧀',jogurt:'🥣','masło':'🧈',kurczak:'🍗',pomidor:'🍅',papryk:'🫑',cebul:'🧅',czosn:'🧄',cukini:'🥒',szpinak:'🥬',banan:'🍌','jabł':'🍎',chleb:'🍞',makaron:'🍝','ryż':'🍚',passata:'🥫',tortill:'🌯','śmietan':'🥛',ciecierzyc:'🫘','mąka':'🌾',marchew:'🥕',ziemniak:'🥔',kefir:'🥛',szynk:'🥓',ketchup:'🥫',parmezan:'🧀',bazyli:'🌿','płatki':'🥣',ricotta:'🧀',lasagne:'🍝',ogór:'🥒','łosoś':'🐟',ryb:'🐟',sok:'🧃',woda:'💧',awokado:'🥑',cytryn:'🍋'};
 const emoOf=(name,cat)=>{const n=norm(name);for(const k in EMO)if(n.includes(k))return EMO[k];return (CATS.find(c=>c.n===cat)||CATS[7]).e};
-const catOf=name=>{const n=norm(name);
+const catOf=name=>{const n=norm(name);const ei=typeof ingInfo==='function'?ingInfo(name):null;if(ei&&ei.cat)return ei.cat;
   if(/mlek|ser|jogurt|masł|śmietan|kefir|ricotta|parmezan|jaj/.test(n))return 'Nabiał';
   if(/kurczak|mięs|szynk|ryb|łosoś|wołow|wieprz|indyk|kiełbas/.test(n))return 'Mięso i ryby';
   if(/pomidor|papryk|cebul|czosn|cukini|szpinak|marchew|ziemniak|ogór|sałat|bazyli|brokuł/.test(n))return 'Warzywa';
@@ -276,11 +277,13 @@ const RECIPES=[
  {id:'r59',t:'Spaghetti carbonara',e:'🍝',time:20,diff:'Średni',serv:2,diet:'all',alg:['gluten','jaja','laktoza'],ing:[['makaron',200,'g'],['jajka',2,'szt'],['boczek',100,'g'],['parmezan',40,'g']],st:['pieprz'],steps:['Ugotuj makaron.','Podsmaż boczek.','Wymieszaj jajka z parmezanem i połącz z gorącym makaronem poza ogniem.']},
  {id:'r60',t:'Koktajl z awokado',e:'🥤',time:5,diff:'Łatwy',serv:2,diet:'wege',alg:['laktoza'],ing:[['awokado',1,'szt'],['banany',1,'szt'],['mleko',200,'ml']],st:[],steps:['Obierz awokado i banana.','Zmiksuj z mlekiem.']}
 ];
+(function(){const OK=['prep','cook','steps','tip','store','safety','intro','verified'];
+  if(typeof RDETAIL==='object')RECIPES.forEach(r=>{const d=RDETAIL[r.id];if(d)OK.forEach(k=>{if(d[k]!==undefined)r[k]=d[k]})})})();
 const P=(name,q,u,cat,d,owner,price)=>({id:uid('p'),name,qty:q,unit:u,cat,exp:addDays(d),owner,price});
 function seed(){return{
   v:4,onboarded:false,premium:false,me:'m1',
   members:[{id:'m1',name:'Ja',e:'🙂'},{id:'m2',name:'Ola',e:'👩'},{id:'m3',name:'Kuba',e:'🧑'}],
-  prefs:{people:2,diet:'all',allergies:[],dislikes:[],who:'',time:0,level:'ok',budget:0,notif:true},
+  prefs:{people:2,diet:'all',allergies:[],dislikes:[],who:'',time:0,level:'ok',budget:0,notif:true,asked:false},
   products:[
     P('Mleko',1,'l','Nabiał',2,'wspolne',3.6),P('Jajka',10,'szt','Nabiał',9,'wspolne',11),P('Ser żółty',200,'g','Nabiał',5,'m2',7.5),
     P('Jogurt naturalny',400,'g','Nabiał',1,'m1',4.2),P('Masło',200,'g','Nabiał',20,'wspolne',7.9),P('Śmietana 18%',200,'ml','Nabiał',4,'wspolne',3.5),
@@ -299,7 +302,7 @@ function seed(){return{
 };}
 let S;
 try{S=JSON.parse(localStorage.getItem('lodowkowo'));if(!S||S.v!==4)S=seed()}catch(e){S=seed()}
-S.opts=S.opts||{off:false};S.eanMemo=S.eanMemo||{};S.receipts=S.receipts||[];S.prefs=Object.assign({who:'',time:0,level:'ok',budget:0,notif:true},S.prefs);if(S.prefs.diet!=='all')S.prefs.diet='wege';S.alerts=S.alerts||{on:true,days:3,time:'18:00'};
+S.opts=S.opts||{off:false};S.eanMemo=S.eanMemo||{};S.receipts=S.receipts||[];S.prefs=Object.assign({who:'',time:0,level:'ok',budget:0,notif:true,asked:false},S.prefs);if(S.prefs.diet!=='all')S.prefs.diet='wege';S.alerts=S.alerts||{on:true,days:3,time:'18:00'};
 const save=()=>{try{localStorage.setItem('lodowkowo',JSON.stringify(S))}catch(e){}};
 const U={expPeriod:'month',expOpen:null,screen:'start',params:{},stack:[],sheet:null,q:'',cat:'Wszystkie',own:'all',rf:{time:0,diff:'all'},showRest:false,survey:false,sv:null,svStep:0,
   cam:{mode:'barcode',phase:'aim',results:[],target:'',date:''},stream:null,camErr:'',scanT:null,installEvt:null};
@@ -317,15 +320,12 @@ function analyze(r,people,pool){
     m.forEach(p=>{const[pb,pu]=toBase(p.qty,p.unit);const c=conv(pb,pu,bu,name);if(c==null)unk=true;else{have+=c;if(pu!==bu&&!(['g','ml'].includes(pu)&&['g','ml'].includes(bu)))approx=true}});
     const ok=m.length>0&&(have>=nb-0.0001||(unk&&have===0));
     const min=m.length?Math.min(...m.map(p=>daysLeft(p.exp))):null;
-    const subP=ok?null:(SUBS[canon(name)]||[]).map(k=>pool.find(p=>p.qty>0&&canon(p.name)===k)).find(Boolean);
+    const subP=ok?null:(SUBS[canon(name)]||[]).map(k=>pool.find(p=>p.qty>0&&canon(p.name)===k&&!prodConflicts(p.name).length)).find(Boolean);
     return{name,need,u,nb,bu,m,have,ok,min,approx,sub:subP?subP.name:null,missingB:ok?0:(Math.max(nb-have,0)||nb)}});
   const missing=ings.filter(i=>!i.ok);
   const mins=ings.filter(i=>i.m.length).map(i=>i.min);
   return{r,ings,missing,urg:mins.length?Math.min(...mins):999,people:people||S.prefs.people}}
-function allowed(r){const p=S.prefs;
-  if(p.diet==='wege'&&r.diet==='all')return false;if(p.diet==='wegan'&&r.diet!=='wegan')return false;
-  if(r.alg.some(a=>p.allergies.includes(a)))return false;
-  if(p.dislikes.some(d=>r.ing.some(i=>norm(i[0]).includes(norm(d))||norm(d).includes(norm(i[0])))))return false;return true}
+function allowed(r){return conflicts(r).length===0}
 function recipeGroups(useFilters){
   let list=RECIPES.filter(allowed);
   if(useFilters){if(U.rf.time)list=list.filter(r=>r.time<=U.rf.time);if(U.rf.diff!=='all')list=list.filter(r=>r.diff===U.rf.diff)}
@@ -388,7 +388,7 @@ const EMRE=new RegExp('['+[...new Set(EMAP.flatMap(x=>[...x[0]]))].join('')+']',
 function icons(h){h=h.replace(/\uFE0F/g,'');for(const[e,n]of EMAP)h=h.split(e).join(n?ic(n):'');return h}
 
 /* ---------- Nazwy i jednostki ---------- */
-const AL=[[/bułka tarta/,'bułka tarta'],[/lasagne/,'makaron lasagne'],[/makaron|spaghetti|penne|świderki|tagliatelle|fusilli/,'makaron'],[/passat|przecier pomidor|sos pomidor|pomidory krojone|pomidory w puszce/,'passata'],[/pomidor/,'pomidor'],[/jogurt/,'jogurt'],[/śmietan/,'śmietana'],
+const AL=[[/bułka tarta/,'bułka tarta'],[/lasagne/,'makaron lasagne'],[/makaron|spaghetti|penne|świderki|tagliatelle|fusilli|farfalle|kokardki|rurki|rigatoni|nitki|wstążki|łazanki|muszelki/,'makaron'],[/passat|przecier pomidor|sos pomidor|pomidory krojone|pomidory w puszce/,'passata'],[/pomidor/,'pomidor'],[/jogurt/,'jogurt'],[/śmietan/,'śmietana'],
  [/^ser$|^ser (żółty|gouda|edamski|cheddar|mozzarell)|gouda|edamski|cheddar/,'ser żółty'],[/parmezan|grana/,'parmezan'],[/ricott/,'ricotta'],[/kurczak|pierś/,'kurczak'],[/jajk|jaja|jajo/,'jajka'],[/mleko/,'mleko'],[/masł/,'masło'],
  [/banan/,'banan'],[/jabł/,'jabłko'],[/cebul/,'cebula'],[/czosnek/,'czosnek'],[/papryk/,'papryka'],[/cukini/,'cukinia'],[/szpinak/,'szpinak'],[/ziemniak/,'ziemniak'],[/marchew/,'marchew'],[/ryż/,'ryż'],[/mąk/,'mąka'],
  [/ciecierzyc/,'ciecierzyca'],[/tortill/,'tortilla'],[/chleb|bagiet|bułk/,'chleb'],[/płatki/,'płatki owsiane'],[/bazyli/,'bazylia'],[/ogór/,'ogórek'],[/łosoś/,'łosoś'],[/szynk/,'szynka'],[/kefir/,'kefir'],[/awokado/,'awokado'],[/cytryn/,'cytryna']];
@@ -396,6 +396,93 @@ const canon=name=>{const n=String(name||'').toLowerCase().replace(/[\d%.,]+/g,''
 const gramsPer=k=>({pomidor:120,papryka:150,cebula:100,czosnek:40,cukinia:250,banan:120,'jabłko':180,jajka:55,chleb:500,tortilla:60,ziemniak:150,kurczak:300,szpinak:150,marchew:80,'ogórek':150,awokado:200,cytryna:100,ricotta:250,'ser żółty':200,'łosoś':250,'szynka':150}[k]||150);
 function conv(q,from,to,name){if(from===to)return q;const g=u=>u==='g'||u==='ml',pc=u=>u==='szt'||u==='opak';if(g(from)&&g(to))return q;const k=canon(name);
   if(pc(from)&&g(to))return q*(from==='opak'?300:gramsPer(k));if(g(from)&&pc(to))return q/(to==='opak'?300:gramsPer(k));return null}
+
+/* ---------- Katalog składników i bezpieczeństwo ---------- */
+// E(klucz, kategoria, [alergeny pewne], [alergeny możliwe], rodzaj, regex nazwy, uwaga)
+// rodzaj: '' roślinne/neutralne, 'nab' nabiał, 'jaj' jajka, 'mięso', 'ryba', 'podp' (ser z podpuszczką)
+const INGR=[];
+const E=(key,cat,al,may,kind,re,note)=>INGR.push({key,cat,al:al?al.split(','):[],may:may?may.split(','):[],kind:kind||'',re:new RegExp(re||key,'i'),note:note||''});
+const PROC='gluten,laktoza,soja,seler,gorczyca';
+// --- nabiał i jaja
+E('mleko','Nabiał','laktoza','','nab','mleko|mleczko');E('mleko sojowe','Nabiał','soja','','','mleko sojowe|napój sojowy|sojowe');E('mleko migdałowe','Nabiał','orzechy','','','migdałow');
+E('mleko owsiane','Nabiał','gluten','','','owsian[eay] (mleko|napój)|mleko owsiane|napój owsiany');E('mleko ryżowe','Nabiał','','','','mleko ryżowe|napój ryżowy');E('mleko kokosowe','Nabiał','','','','kokosow');
+E('jogurt naturalny','Nabiał','laktoza','','nab','jogurt');E('kefir','Nabiał','laktoza','','nab','kefir');E('maślanka','Nabiał','laktoza','','nab','maślank');E('śmietana','Nabiał','laktoza','','nab','śmietan');
+E('twaróg','Nabiał','laktoza','','nab','twaróg|twarog|serek twarogowy|serek homogenizowany');E('ricotta','Nabiał','laktoza','','nab','ricott');E('mozzarella','Nabiał','laktoza','','nab','mozzarell');E('mascarpone','Nabiał','laktoza','','nab','mascarpon');
+E('ser feta','Nabiał','laktoza','','nab','feta|ser sałatkowy');E('parmezan','Nabiał','laktoza','','podp','parmezan|grana padano|pecorino','Tradycyjny parmezan zawiera podpuszczkę zwierzęcą. Wegetarianie: wybierz ser oznaczony jako wegetariański.');
+E('ser żółty','Nabiał','laktoza','','nab','ser żółty|ser w plastrach|gouda|edamski|cheddar|ementaler|ser podpuszczkowy|^ser$');E('ser pleśniowy','Nabiał','laktoza','','podp','gorgonzol|camembert|brie|pleśniow');
+E('masło','Nabiał','laktoza','','nab','masł(?!o orzech)');E('margaryna','Nabiał','','laktoza,soja','','margaryn');E('jajka','Nabiał','jaja','','jaj','jajk|jaja|jajo');
+// --- mięso i ryby
+E('kurczak','Mięso i ryby','','','mięso','kurczak|pierś|udk|skrzydeł|drób');E('indyk','Mięso i ryby','','','mięso','indyk|indycz');E('wieprzowina','Mięso i ryby','','','mięso','wieprzow|schab|karków|żeberk');E('wołowina','Mięso i ryby','','','mięso','wołow|rostbef|antrykot');
+E('mięso mielone','Mięso i ryby','','','mięso','mięso mielone|mielone|mięso');E('szynka','Mięso i ryby','',PROC,'mięso','szynk|wędlin|polędwic');E('boczek','Mięso i ryby','',PROC,'mięso','boczek|bekon');
+E('kiełbasa','Mięso i ryby','',PROC,'mięso','kiełbas|kabanos|parówk|salami');
+E('łosoś','Mięso i ryby','ryby','','ryba','łosoś|losos');E('dorsz','Mięso i ryby','ryby','','ryba','dorsz|mintaj|ryba biała|filet z ryb');E('tuńczyk','Mięso i ryby','ryby','soja','ryba','tuńczyk|tunczyk');E('śledź','Mięso i ryby','ryby','','ryba','śledź|makrel|sardynk');E('krewetki','Mięso i ryby','skorupiaki','','ryba','krewetk|kalmar|małże|ostryg');
+// --- warzywa
+for(const[k,re]of[['pomidor','pomidor(?!ow)'],['ogórek','ogór'],['papryka','papryk'],['cebula','cebul'],['czosnek','czosnek'],['cukinia','cukini'],['marchew','marchew'],['ziemniaki','ziemniak'],['szpinak','szpinak'],['brokuł','brokuł'],['kalafior','kalafior'],['sałata','sałat'],['kapusta','kapust'],['burak','burak|buraki'],['dynia','dyni'],['por','^por$|\\bpor\\b'],['pietruszka','pietruszk|natka'],['rzodkiewka','rzodkiew'],['bakłażan','bakłażan'],['grzyby','grzyb|pieczark|borowik'],['kukurydza','kukurydz(?!ian)'],['groszek','groszek'],['fasola','fasol'],['soczewica','soczewic'],['ciecierzyca','ciecierzyc'],['awokado','awokado'],['bazylia','bazyli'],['szczypiorek','szczypior|koper'],['imbir','imbir'],['sałatka mieszana','mix sałat|rukol']])E(k,'Warzywa','','','',re);
+E('seler','Warzywa','seler','','','seler(?! naciow)|seler naciowy|selery');
+E('passata pomidorowa','Produkty suche','','','','passat|przecier pomidor|sos pomidorow|pomidory (krojone|w puszce)|pomidory pelati|polpa');E('koncentrat pomidorowy','Produkty suche','','','','koncentrat pomidor');
+// --- owoce
+for(const[k,re]of[['jabłka','jabł'],['banany','banan'],['cytryna','cytryn|limonk'],['pomarańcza','pomarań|mandaryn'],['gruszka','grusz'],['truskawki','truskaw|maliny|jagod|borówk'],['winogrona','winogron'],['brzoskwinia','brzoskwin|nektaryn|śliwk']])E(k,'Owoce','','','',re);
+// --- pieczywo i produkty zbożowe
+E('chleb','Pieczywo','gluten','laktoza,soja,sezam','','chleb|bułk(?!a tart)|bagiet|kajzer|grzank|rogal|toast');E('bułka tarta','Pieczywo','gluten','laktoza,soja,jaja','','bułka tarta|panierk');E('tortille','Pieczywo','gluten','soja,laktoza','','tortill|wrap|placki pszenne');
+E('chleb bezglutenowy','Pieczywo','','soja','','bezglutenow(y|e) (chleb|pieczywo)|chleb bezglutenowy');
+E('makaron','Produkty suche','gluten','jaja','','makaron|pasta');
+for(const n of['spaghetti','penne','fusilli','świderki','kokardki','farfalle','rurki','rigatoni','nitki','tagliatelle','wstążki','łazanki','muszelki','cannelloni','orzo','kolanka'])E('makaron '+n,'Produkty suche','gluten','jaja','',n+'|makaron '+n);
+E('makaron lasagne','Produkty suche','gluten','jaja','','lasagne|lazanie');E('makaron jajeczny','Produkty suche','gluten,jaja','','','makaron (\\d-)?jajeczn|jajeczny makaron|jajeczn');E('makaron razowy','Produkty suche','gluten','jaja','','razow(y|e) makaron|makaron (razowy|pełnoziarnisty)|pełnoziarnist(y|e) makaron');
+E('makaron ryżowy','Produkty suche','','','','makaron ryżowy|ryżowy makaron|nitki ryżowe');E('makaron kukurydziany','Produkty suche','','','','makaron (kukurydziany|bezglutenowy)|bezglutenowy makaron');E('makaron soba','Produkty suche','gluten','soja','','soba');E('makaron udon','Produkty suche','gluten','','','udon|ramen');E('makaron sojowy (szklany)','Produkty suche','','','','szklany|sojowy makaron');
+E('ryż','Produkty suche','','','','ryż(?!owy)|ryz');for(const n of['basmati','jaśminowy','biały','brązowy','arborio','paraboliczny','długoziarnisty','do sushi','dziki'])E('ryż '+n,'Produkty suche','','','','ryż '+n+'|'+n+' ryż');
+E('kasza gryczana','Produkty suche','','gluten','','gryczan(a|ą|ej) kasz|kasza gryczana','Kasza gryczana nie zawiera glutenu, ale bywa zanieczyszczona. Przy celiakii wybierz oznaczoną jako bezglutenowa.');
+E('kasza jaglana','Produkty suche','','gluten','','jaglan');E('kasza manna','Produkty suche','gluten','','','manna|manny|kasza kus');E('kasza jęczmienna','Produkty suche','gluten','','','jęczmien|pęczak|perłow');E('kuskus','Produkty suche','gluten','','','kuskus|couscous|bulgur');E('quinoa','Produkty suche','','','','quinoa|komosa');
+E('płatki owsiane','Produkty suche','gluten','','','płatki owsiane|owsiank|owies');E('płatki kukurydziane','Produkty suche','','gluten','','płatki kukurydz|corn flakes');E('musli','Produkty suche','gluten','orzechy,sezam,soja,laktoza','','musli|granola');
+E('mąka','Produkty suche','gluten','','','mąk(?!a (ryżowa|kukurydziana|gryczana|migdałowa|ziemniaczana))|mąka pszenna|mąka żytnia|mąka razowa');E('mąka bezglutenowa','Produkty suche','','','','mąka (ryżowa|kukurydziana|gryczana|ziemniaczana)|skrobia|bezglutenowa mąka|maizena');E('mąka migdałowa','Produkty suche','orzechy','','','mąka migdałowa');
+E('cukier','Produkty suche','','','','cukier|cukr|syrop');E('miód','Inne','','','nab','miód|miod');E('sól','Produkty suche','','','','^sól$|sól |sol ');E('pieprz','Produkty suche','','','','pieprz');E('olej','Produkty suche','','','','^olej|olej rzepak|olej słonecznik');E('oliwa','Produkty suche','','','','oliwa|oliwy');E('olej sezamowy','Produkty suche','sezam','','','olej sezamowy');
+E('przyprawy','Produkty suche','','seler,gorczyca,gluten','','przypraw|zioła|papryka mielona|curry|kurkuma|kmin|oregano|majeranek|tymianek|cynamon|gałka','Mieszanki przypraw mogą zawierać seler, gorczycę lub gluten. Wybieraj pojedyncze przyprawy albo sprawdź skład.');
+E('sos sojowy','Produkty suche','gluten,soja','','','sos sojowy|sojowy sos|teriyaki|tamari|shoyu');E('ocet','Produkty suche','','siarczyny','','ocet|octu');E('musztarda','Produkty suche','gorczyca','','','musztard');E('majonez','Produkty suche','jaja','gorczyca','','majonez');E('ketchup','Produkty suche','','seler,gorczyca','','ketchup');
+E('bulion / kostka rosołowa','Produkty suche','seler','gluten,soja,laktoza,gorczyca','','bulion|kostka|rosołow|vegeta|jarzynka|maggi');E('tahini','Produkty suche','sezam','','','tahin|pasta sezamowa');E('sezam','Produkty suche','sezam','','','sezam(?!ow)');
+E('masło orzechowe','Produkty suche','ziemne','orzechy,soja','','masło orzechowe|orzeszki|arachid|orzechy ziemne');E('orzechy włoskie','Produkty suche','orzechy','','','orzech(y|ów)? (włosk|laskow|nerkowc|pistacj|pekan)|włosk(ie|ich) orzech|laskow|nerkowc|pistacj|migdał|pekan|brazylijsk|orzechy');
+E('pesto','Produkty suche','laktoza,orzechy','','podp','pesto','Klasyczne pesto zawiera ser (podpuszczka) i orzeszki piniowe.');E('hummus','Produkty suche','sezam','','','hummus');E('tofu','Produkty suche','soja','','','tofu|tempeh|edamame|sojow');
+E('czekolada','Inne','laktoza','orzechy,soja,gluten','','czekolad|kakao|nutella|wafel');E('dżem','Inne','','','','dżem|konfitur|powidł');E('chipsy / przekąski','Inne','','PROC','','chips|paluszki|krakersy|ciastk|herbatnik');
+E('woda','Napoje','','','','wod');E('sok','Napoje','','siarczyny','','sok( .*)?$|nektar.*|napój.*');E('kawa / herbata','Napoje','','','','kaw|herbat');E('wino / piwo','Napoje','gluten','siarczyny','','piwo|wino|cydr');
+INGR.forEach(e=>{e.may=e.may.map(x=>x==='PROC'?PROC:x).join(',').split(',').filter(Boolean)});
+const _ik=new Map();
+const ingNorm=n=>String(n||'').toLowerCase().replace(/[\d%.,()/]+/g,' ').replace(/\s+/g,' ').trim();
+function ingInfo(name){const n=ingNorm(name);if(!n)return null;if(_ik.has(n))return _ik.get(n);let best=null,bl=0;
+  for(const e of INGR){const m=n.match(e.re);if(m&&m[0].length>bl){best=e;bl=m[0].length}}_ik.set(n,best);return best}
+const ALGNAME={gluten:'gluten',laktoza:'mleko / laktoza',jaja:'jaja',orzechy:'orzechy',ziemne:'orzeszki ziemne',soja:'soja',ryby:'ryby',skorupiaki:'skorupiaki i mięczaki',seler:'seler',sezam:'sezam',gorczyca:'gorczyca',siarczyny:'siarczyny'};
+const _rk=new Map();
+function risk(r){if(_rk.has(r.id))return _rk.get(r.id);
+  const al=new Set(r.alg||[]),may=new Set(),unknown=[],notes=[];let meat=false,animal=false,podp=false;
+  [...r.ing.map(i=>i[0]),...r.st].forEach(n=>{const e=ingInfo(n);if(!e){unknown.push(n);return}
+    e.al.forEach(a=>al.add(a));e.may.forEach(a=>may.add(a));if(e.kind==='mięso'||e.kind==='ryba')meat=true;if(e.kind==='nab'||e.kind==='jaj'||e.kind==='podp')animal=true;if(e.kind==='podp')podp=true;
+    if(e.note&&!notes.includes(e.note))notes.push(e.note)});
+  may.forEach(a=>{if(al.has(a))may.delete(a)});
+  const out={al:[...al],may:[...may],unknown,notes,meat,diet:meat?'all':animal?'wege':'wegan',podp};_rk.set(r.id,out);return out}
+// konflikty przepisu z ustawieniami domu (pusta lista = można pokazać)
+function conflicts(r,prefs){const p=prefs||S.prefs,k=risk(r),out=[];
+  if(p.diet==='wege'&&k.meat)out.push('zawiera mięso lub rybę');
+  const mine=p.allergies||[];
+  mine.filter(a=>k.al.includes(a)).forEach(a=>out.push('zawiera: '+(ALGNAME[a]||a)));
+  mine.filter(a=>!k.al.includes(a)&&k.may.includes(a)).forEach(a=>out.push('może zawierać: '+(ALGNAME[a]||a)));
+  if(k.unknown.length&&(mine.length||p.diet==='wege'))out.push('nie rozpoznano składnika: '+k.unknown.join(', '));
+  const dis=(p.dislikes||[]).filter(d=>r.ing.some(i=>norm(i[0]).includes(norm(d))||norm(d).includes(norm(i[0]))));
+  dis.forEach(d=>out.push('nielubiane: '+d));
+  return out}
+// czy produkt (np. z lodówki lub zamiennik) jest bezpieczny dla ustawień
+function prodConflicts(name,prefs){const p=prefs||S.prefs,e=ingInfo(name),out=[];if(!e)return out;
+  if(p.diet==='wege'&&(e.kind==='mięso'||e.kind==='ryba'))out.push('mięso/ryba');
+  (p.allergies||[]).forEach(a=>{if(e.al.includes(a))out.push(ALGNAME[a]||a);else if(e.may.includes(a))out.push('może: '+(ALGNAME[a]||a))});return out}
+
+const dietLabel=r=>{const d=risk(r).diet;return d==='wegan'?'🌱 wegańskie':d==='wege'?'🥦 wegetariańskie':'🍗 z mięsem lub rybą'};
+function recipeWarn(r){const c=conflicts(r);if(!c.length)return '';
+  return `<div class="card" style="border:2px solid var(--bad);background:#fff5f5"><b style="color:var(--bad)">⚠️ Ten przepis nie pasuje do ustawień Twojego domu</b><div class="small" style="margin-top:6px">${c.map(esc).join('<br>')}</div></div>`}
+function allergenBox(r){const k=risk(r),nm=a=>ALGNAME[a]||a;
+  return `<div class="card"><b>Alergeny i dieta</b><div class="small" style="margin-top:6px">Zawiera: <b>${k.al.length?k.al.map(nm).join(', '):'nie wykryto w składnikach'}</b>${k.may.length?`<br>Może zawierać (zależy od produktu): <b>${k.may.map(nm).join(', ')}</b>`:''}</div>
+   ${k.notes.map(n=>`<div class="small" style="margin-top:6px">ℹ️ ${esc(n)}</div>`).join('')}
+   <div class="tiny mut" style="margin-top:8px">Liczymy to ze składników przepisu, a nie z etykiety konkretnego produktu. Zawsze czytaj skład na opakowaniu. ${r.verified?'':'To przepis roboczy, jeszcze niesprawdzony przez dietetyka lub kucharza.'}</div></div>`}
+const prefsBanner=()=>(!S.prefs.asked&&S.onboarded)?`<div class="banner" onclick="A.openSurvey()">⚠️ <span style="flex:1">Nie ustawiono alergii ani diety, więc przepisy nie są filtrowane. Dotknij, aby ustawić.</span></div>`:'';
+function stepsHtml(r){return `<div class="card">${r.intro?`<p class="small mut" style="margin:0 0 8px">${esc(r.intro)}</p>`:''}<ol class="steps" style="padding-left:20px;margin:4px 0">${r.steps.map(s=>`<li style="margin-bottom:8px">${esc(s)}</li>`).join('')}</ol></div>
+  ${r.tip?`<div class="card"><b>💡 Wskazówka</b><div class="small" style="margin-top:4px">${esc(r.tip)}</div></div>`:''}
+  ${r.safety?`<div class="card" style="background:#fff8e8"><b>🌡️ Bezpieczeństwo żywności</b><div class="small" style="margin-top:4px">${esc(r.safety)}</div></div>`:''}
+  ${r.store?`<div class="card"><b>🧊 Przechowywanie</b><div class="small" style="margin-top:4px">${esc(r.store)}</div></div>`:''}`}
 
 /* ---------- Wydatki / paragony ---------- */
 const MN=['sty','lut','mar','kwi','maj','cze','lip','sie','wrz','paź','lis','gru'];
@@ -506,7 +593,7 @@ function render(){
   const nc=$('#content');if(nc)nc.scrollTop=keep;U._last=U.screen;afterRender()}
 
 /* ---------- Ankieta ---------- */
-const ALG=[['gluten','🌾','Gluten'],['laktoza','🥛','Laktoza'],['jaja','🥚','Jaja'],['orzechy','🥜','Orzechy'],['ryby','🐟','Ryby']];
+const ALG=[['gluten','🌾','Gluten (pszenica, żyto, jęczmień, owies)'],['laktoza','🥛','Mleko i laktoza'],['jaja','🥚','Jaja'],['orzechy','🌰','Orzechy (migdały, laskowe, włoskie…)'],['ziemne','🥜','Orzeszki ziemne'],['soja','🫘','Soja'],['ryby','🐟','Ryby'],['skorupiaki','🦐','Skorupiaki i mięczaki'],['seler','🌿','Seler'],['sezam','⚪','Sezam'],['gorczyca','🌭','Gorczyca']];
 const DISL=['cebula','papryka','szpinak','grzyby','ryby','oliwki','cukinia','ciecierzyca'];
 const SV_N=9;
 function surveyView(){
@@ -520,8 +607,8 @@ function surveyView(){
      <div class="stepper"><button onclick="A.svPeople(-1)" aria-label="Mniej">−</button><b>${sv.people}</b><button onclick="A.svPeople(1)" aria-label="Więcej">+</button></div>`,
    ()=>`<h2>Jak się odżywiasz?</h2><p class="mut">Pokażemy tylko pasujące dania.</p><div style="margin-top:16px">
      ${[['all','🍽️','Jem wszystko'],['wege','🥦','Wegetariańsko']].map(([k,i,l])=>opt('diet',k,i,l)).join('')}</div>`,
-   ()=>`<h2>Alergie i nietolerancje</h2><p class="mut">Ukryjemy dania z tymi składnikami. Jeśli nic Ci nie szkodzi, dotknij „Dalej”.</p><div class="chips wrap" style="margin-top:16px">${ALG.map(([k,i,l])=>`<button class="chip ${sv.allergies.includes(k)?'on':''}" onclick="A.svToggle('allergies','${k}')">${i} ${l}</button>`).join('')}</div>
-     <p class="tiny mut" style="margin-top:14px">To tylko filtr pomocniczy. Zawsze czytaj skład na opakowaniu.</p>`,
+   ()=>`<h2>Alergie i nietolerancje</h2><p class="mut">Ukryjemy dania z tymi składnikami, także gdy mogą się w nich znaleźć (np. w szynce czy przyprawach). <b>Zaznacz alergie wszystkich domowników</b> – filtr działa dla całego domu. Jeśli nikomu nic nie szkodzi, dotknij „Dalej”.</p><div class="chips wrap" style="margin-top:16px">${ALG.map(([k,i,l])=>`<button class="chip ${sv.allergies.includes(k)?'on':''}" onclick="A.svToggle('allergies','${k}')">${i} ${l}</button>`).join('')}</div>
+     <p class="tiny mut" style="margin-top:14px">To pomoc, a nie gwarancja bezpieczeństwa. Alergeny liczymy ze składników przepisu, a nie z etykiety konkretnego produktu, który kupisz. <b>Zawsze czytaj skład na opakowaniu.</b> Przy ciężkiej alergii skonsultuj się z lekarzem.</p>`,
    ()=>`<h2>Czego nie lubisz?</h2><p class="mut">Pominiemy przepisy z tymi produktami.</p>
      <div class="chips wrap" style="margin-top:16px">${[...new Set([...DISL,...sv.dislikes])].map(k=>`<button class="chip ${sv.dislikes.includes(k)?'on':''}" onclick="A.svToggle('dislikes','${esc(k)}')">${esc(k)}</button>`).join('')}</div>
      <div class="row" style="margin-top:12px"><input class="in grow" id="svDis" placeholder="Wpisz inny produkt…" onkeydown="if(event.key==='Enter')A.svAddDis()"><button class="btn sec" onclick="A.svAddDis()">Dodaj</button></div>`,
@@ -559,6 +646,7 @@ start(){
      ${rc?`<button class="btn sm sec full" style="margin-top:10px;justify-content:flex-start" onclick="A.openRecipe('${rc.r.id}')">👉 Zrób: ${esc(rc.r.t)}</button>`:''}</div>`}).join('')+(exp.length>5?`<button class="btn ghost full" onclick="A.tab('fridge')">Pokaż wszystkie (${exp.length})</button>`:'')
    :`<div class="card"><div class="row"><div class="emo">🎉</div><div><b>Wszystko świeże</b><div class="mut small">Nic nie kończy się w ciągu ${S.alerts.days} dni.</div></div></div></div>`;
   return{title:'Lodówkowo',body:`
+   ${prefsBanner()}
    <div style="margin:2px 2px 14px"><div style="font-size:24px;font-weight:800">Cześć, ${esc(meName())}! 👋</div><div class="mut small">${DOWL[t.getDay()]}, ${fmtDate(iso(t))}</div></div>
    <div class="row" style="margin-bottom:6px"><div class="stat" onclick="A.tab('fridge')"><b>${S.products.length}</b><span>produktów</span></div>
     <div class="stat" onclick="A.tab('fridge')"><b style="color:${exp.length?'var(--bad)':'var(--g3)'}">${exp.length}</b><span>kończy się</span></div>
@@ -612,6 +700,7 @@ camera(){const c=U.cam;const avail=!!(navigator.mediaDevices&&navigator.mediaDev
 recipes(){const g=recipeGroups(true);const p=S.prefs;
   const pref=[p.diet==='wege'?'wegetariańskie':p.diet==='wegan'?'wegańskie':null,...p.allergies.map(a=>'bez: '+a),...p.dislikes.map(d=>'bez: '+d)].filter(Boolean);
   return{title:'Przepisy',body:`
+   ${prefsBanner()}
    <div class="chips" style="margin-bottom:8px">${[[0,'⏱ Każdy czas'],[15,'≤ 15 min'],[30,'≤ 30 min'],[60,'≤ 60 min']].map(([v,l])=>`<button class="chip ${U.rf.time===v?'on':''}" onclick="A.rf('time',${v})">${l}</button>`).join('')}</div>
    <div class="chips" style="margin-bottom:10px">${[['all','📊 Każdy poziom'],['Łatwy','Łatwy'],['Średni','Średni'],['Trudny','Trudny']].map(([v,l])=>`<button class="chip ${U.rf.diff===v?'on':''}" onclick="A.rf('diff','${v}')">${l}</button>`).join('')}</div>
    <div class="small mut" style="margin:0 2px 4px">Dla ${p.people} os.${pref.length?' · '+esc(pref.join(', ')):''} · <a href="#" onclick="A.openSurvey();return false" style="color:var(--g3);font-weight:700">zmień</a>${g.excluded?` · ukryto ${g.excluded} niepasujących`:''}</div>
@@ -626,7 +715,8 @@ recipe(){const r=RECIPES.find(x=>x.id===U.params.id);const ppl=U.params.people||
   const pro=isPro();
   return{title:esc(r.t),body:`
    <div class="hero" style="padding-bottom:16px"><div class="big">${r.e}</div><div class="small" style="opacity:.9;font-weight:700">${a.missing.length?'Brakuje '+a.missing.length+(a.missing.length===1?' składnika':' składników'):'✓ Masz wszystko'}</div>
-    <h3>${esc(r.t)}</h3><div class="small" style="opacity:.92">⏱ ${r.time} min · ${r.diff} · ${r.diet==='wegan'?'🌱 wegańskie':r.diet==='wege'?'🥦 wegetariańskie':'🍗 z mięsem'}</div></div>
+    <h3>${esc(r.t)}</h3><div class="small" style="opacity:.92">⏱ ${r.time} min · ${r.diff} · ${dietLabel(r)}</div>${r.prep||r.cook?`<div class="small" style="opacity:.9;margin-top:2px">${r.prep?'przygotowanie '+r.prep+' min':''}${r.prep&&r.cook?' + ':''}${r.cook?'gotowanie/pieczenie '+r.cook+' min':''}</div>`:''}</div>
+   ${recipeWarn(r)}
    <div class="card"><div class="row"><div class="grow"><b>Porcje</b><div class="mut small">Składniki przeliczą się</div></div>
     <div class="stepper" style="margin:0;gap:10px"><button style="width:44px;height:44px;font-size:22px;border-radius:14px" onclick="A.ppl(-1)">−</button><b style="font-size:26px;min-width:30px">${ppl}</b><button style="width:44px;height:44px;font-size:22px;border-radius:14px" onclick="A.ppl(1)">+</button></div></div></div>
    <div class="card"><div class="row"><div class="grow"><b>Twoja ocena</b></div><button class="heart ${fav?'on':''}" onclick="A.fav('${r.id}')" aria-label="Ulubione">${fav?'❤️':'🤍'}</button></div>
@@ -636,17 +726,19 @@ recipe(){const r=RECIPES.find(x=>x.id===U.params.id);const ppl=U.params.people||
      <div class="small mut">${i.m.length?`w lodówce: ${i.approx?'≈ ':''}${fmtQ(i.have,i.bu)}${i.min!=null?` · ${expLabel(i.min)}`:''}`:'brak w lodówce'}${!i.ok&&i.m.length?' – za mało':''}</div>${i.sub?`<div class="small" style="color:var(--g3);font-weight:700">Zamiennik z lodówki: ${esc(i.sub)}</div>`:''}</div>${i.m.length&&i.min<=3?`<span class="exp ${expCls(i.min)}">⏳</span>`:''}</div>`).join('')}
     ${r.st.length?`<div class="small mut" style="padding-top:10px">Z szafki (nie sprawdzamy): ${r.st.join(', ')}</div>`:''}</div>
    ${a.missing.length?`<button class="btn sec full" style="margin-bottom:10px" onclick="A.missingToList('${r.id}')">🛒 Dodaj brakujące (${a.missing.length}) do listy zakupów</button>`:''}
-   <div class="h2">👩‍🍳 Przygotowanie</div><div class="card"><ol class="steps" style="padding-left:20px;margin:4px 0">${r.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div>
+   ${allergenBox(r)}
+   <div class="h2">👩‍🍳 Przygotowanie</div>${stepsHtml(r)}
    <button class="btn pri full" onclick="A.cook('${r.id}')">✅ Ugotowane – odejmij składniki</button>
    <button class="btn ghost full" style="margin-top:10px" onclick="A.planPick('${r.id}')">📅 Dodaj do planera ${pro?'':'<span class="pro">PRO</span>'}</button>`}},
 
-favs(){const list=RECIPES.filter(r=>S.favs.includes(r.id)).map(r=>analyze(r));
-  return{title:'Ulubione',body:list.length?`<p class="mut small">Twoje ulubione przepisy i aktualna dostępność składników.</p>`+list.map(a=>recipeCard(a)).join(''):`<div class="empty"><div class="i">🤍</div><b>Brak ulubionych</b><p>Dotknij serduszka przy przepisie, żeby go tu zapisać.</p><button class="btn pri" onclick="A.tab('recipes')">Przeglądaj przepisy</button></div>`}},
+favs(){const fr=RECIPES.filter(r=>S.favs.includes(r.id));const list=fr.filter(allowed).map(r=>analyze(r));const blocked=fr.filter(r=>!allowed(r));
+  const blk=blocked.length?`<div class="h2">⚠️ Niezgodne z Twoimi ustawieniami <span class="tag">${blocked.length}</span></div>`+blocked.map(r=>`<div class="card tap" style="border:1.5px solid var(--bad);background:#fff8f8" onclick="A.openRecipe('${r.id}')"><div class="row"><div class="emo">${r.e}</div><div class="grow"><b>${esc(r.t)}</b><div class="small" style="color:var(--bad)">${esc(conflicts(r).join('; '))}</div></div></div></div>`).join(''):'';
+  return{title:'Ulubione',body:list.length||blocked.length?`<p class="mut small">Twoje ulubione przepisy i aktualna dostępność składników.</p>`+list.map(a=>recipeCard(a)).join('')+blk:`<div class="empty"><div class="i">🤍</div><b>Brak ulubionych</b><p>Dotknij serduszka przy przepisie, żeby go tu zapisać.</p><button class="btn pri" onclick="A.tab('recipes')">Przeglądaj przepisy</button></div>`}},
 
 planner(){const days=[...Array(7)].map((_,i)=>addDays(i));
   const inner=days.map((d,i)=>{const dt=new Date(d+'T00:00:00');return `<div class="day"><b>${i===0?'Dziś':i===1?'Jutro':DOWL[dt.getDay()]}</b> <span class="mut small">${fmtDate(d)}</span>
     ${['Obiad','Kolacja'].map(sl=>{const id=(S.plan[d]||{})[sl];const r=RECIPES.find(x=>x.id===id);
-     return r?`<div class="slot" onclick="A.openRecipe('${r.id}')"><span style="font-size:22px">${r.e}</span><div class="grow"><span class="tiny mut">${sl}</span><br><b class="small">${esc(r.t)}</b></div><button class="btn sm ghost" onclick="event.stopPropagation();A.planClear('${d}','${sl}')" aria-label="Usuń">✕</button></div>`
+     return r?`<div class="slot" onclick="A.openRecipe('${r.id}')"><span style="font-size:22px">${r.e}</span><div class="grow"><span class="tiny mut">${sl}</span><br><b class="small">${esc(r.t)}</b>${conflicts(r).length?`<br><span class="tiny" style="color:var(--bad);font-weight:700">⚠️ ${esc(conflicts(r).join('; '))}</span>`:''}</div><button class="btn sm ghost" onclick="event.stopPropagation();A.planClear('${d}','${sl}')" aria-label="Usuń">✕</button></div>`
      :`<div class="slot empty" onclick="A.planSlot('${d}','${sl}')">＋ ${sl}</div>`}).join('')}</div>`}).join('');
   if(!isPro())return{title:'Planer',body:lockBox('planner',inner)};
   const cnt=Object.values(S.plan).reduce((n,o)=>n+Object.values(o).filter(Boolean).length,0);
@@ -742,7 +834,7 @@ function fridgeList(){
   let l=S.products.filter(p=>(U.own==='all'||p.owner===S.me)&&(U.cat==='Wszystkie'||p.cat===U.cat)&&(!U.q||norm(p.name).includes(norm(U.q)))).sort((a,b)=>a.exp<b.exp?-1:a.exp>b.exp?1:0);
   if(!l.length)return `<div class="empty"><div class="i">🧊</div><b>Nic tu nie ma</b><p>${U.own==='mine'?'Nie masz jeszcze własnych produktów.':'Zmień filtr albo dodaj produkt.'}</p><button class="btn pri" onclick="A.productSheet()">＋ Dodaj produkt</button></div>`;
   return l.map(p=>`<div class="card tap" onclick="A.productSheet('${p.id}')" style="padding:12px"><div class="row"><div class="emo">${emoOf(p.name,p.cat)}</div>
-   <div class="grow"><b>${esc(p.name)}</b><div class="small mut">${fmtQ(p.qty,p.unit)}${p.opened?' · otwarte':''} · ${p.owner==='wspolne'?'🧺 Wspólne':'👤 '+esc(ownerName(p.owner))}</div></div>
+   <div class="grow"><b>${esc(p.name)}</b><div class="small mut">${fmtQ(p.qty,p.unit)}${p.opened?' · otwarte':''} · ${p.owner==='wspolne'?'🧺 Wspólne':'👤 '+esc(ownerName(p.owner))}</div>${prodConflicts(p.name).length?`<div class="tiny" style="color:var(--bad);font-weight:700;margin-top:2px">⚠️ alergen: ${esc(prodConflicts(p.name).join(', '))}</div>`:''}</div>
    <div style="text-align:right">${expBadge(p.exp)}<div class="tiny mut" style="margin-top:4px">${fmtDate(p.exp)}</div></div></div></div>`).join('')}
 
 function lockBox(f,inner){return `<div class="lock"><div class="blur">${inner}</div><div class="lk"><div class="box"><div style="font-size:40px">🔒</div><b style="font-size:18px">${lockedFeat[f]}</b><p class="mut small">To funkcja Premium. W prototypie możesz ją włączyć jednym kliknięciem.</p>
@@ -784,7 +876,7 @@ function sheetView(){const s=U.sheet;if(!s)return '';let h='';
     h=`<h3>${p?'Edytuj produkt':'Dodaj produkt'}</h3><p class="mut small" style="margin:0">${p?'Zmień dane albo oznacz jako zużyte.':'Wpisz ręcznie lub użyj aparatu.'}</p>
      ${!p?`<div class="row" style="margin-top:12px"><button class="btn sec grow sm" onclick="A.fromSheetToCam('date')">📅 Data aparatem</button><button class="btn sec grow sm" onclick="A.fromSheetToCam('receipt')">🧾 Paragon ${isPro()?'':'<span class="pro">PRO</span>'}</button></div>`:''}
      <label class="lb">Nazwa</label><input class="in" id="fName" value="${esc(d.name)}" placeholder="np. Jogurt naturalny" list="sugg" oninput="A.autoCat(this.value)">
-     <datalist id="sugg">${[...new Set(RECIPES.flatMap(r=>r.ing.map(i=>i[0])))].map(n=>`<option value="${esc(n.charAt(0).toUpperCase()+n.slice(1))}">`).join('')}</datalist>
+     <datalist id="sugg">${[...new Set([...INGR.map(e=>e.key),...RECIPES.flatMap(r=>r.ing.map(i=>i[0]))])].sort((a,b)=>a.localeCompare(b,'pl')).map(n=>`<option value="${esc(n.charAt(0).toUpperCase()+n.slice(1))}">`).join('')}</datalist>
      <div class="row"><div style="width:42%"><label class="lb">Ilość</label><input class="in" id="fQty" type="number" min="0" step="any" value="${d.qty}"></div>
       <div class="grow"><label class="lb">Jednostka</label><select class="in" id="fUnit">${UNITS.map(u=>`<option ${u===d.unit?'selected':''}>${u}</option>`).join('')}</select></div></div>
      <label class="lb">Kategoria</label><select class="in" id="fCat">${CATS.map(c=>`<option value="${c.n}" ${c.n===d.cat?'selected':''}>${c.e} ${c.n}</option>`).join('')}</select>
@@ -838,7 +930,8 @@ const A={
   fav(id){const i=S.favs.indexOf(id);if(i>=0){S.favs.splice(i,1);toast('Usunięto z ulubionych')}else{S.favs.push(id);toast('❤️ Dodano do ulubionych')}save();render()},
   rate(id,n,quiet){S.ratings[id]=n;save();if(!quiet)toast('Oceniono na '+n+' ★');render()},
   missingToList(id){const a=analyze(RECIPES.find(r=>r.id===id),U.screen==='recipe'?U.params.people:undefined);const n=missingToList(a);toast(n?`🛒 Dodano ${n} do listy zakupów`:'Te składniki już są na liście');render()},
-  cook(id){const a=analyze(RECIPES.find(r=>r.id===id),U.params.people);
+  cook(id){const rr=RECIPES.find(r=>r.id===id),cf=conflicts(rr);if(cf.length){U.sheet={type:'confirm',title:'Uwaga: ten przepis nie pasuje do Twoich ustawień',text:cf.join('; ')+'. Czy na pewno chcesz kontynuować?',yes:'Rozumiem, kontynuuj',fn:()=>A._cook2(id)};render();return}A._cook2(id)},
+  _cook2(id){const a=analyze(RECIPES.find(r=>r.id===id),U.params.people);
     if(a.missing.length){U.sheet={type:'confirm',title:'Brakuje składników',text:`Brakuje: ${a.missing.map(i=>i.name).join(', ')}. Odjąć z lodówki to, co jest?`,yes:'Tak, odejmij',fn:()=>A._cook(id)};render()}else A._cook(id)},
   _cook(id){const snap=snapshot();const res=cook(id,U.params.people);U.sheet={type:'rate',id,sz:res.sz,snap};render()},
   confirmYes(){const f=U.sheet.fn;U.sheet=null;f()},
@@ -920,10 +1013,10 @@ const A={
   planPick(id){if(!needPro('planner'))return;U.sheet={type:'pickday',id};render()},
   planSet(d,sl,id,fromRecipe){S.plan[d]=S.plan[d]||{};S.plan[d][sl]=id;save();U.sheet=null;toast('📅 Dodano do planera');render()},
   planClear(d,sl){const snap=snapshot();delete S.plan[d][sl];save();toast('Usunięto z planera',restore(snap));render()},
-  planToList(){const pool=JSON.parse(JSON.stringify(S.products));let n=0;
-    Object.keys(S.plan).filter(d=>d>=addDays(0)).sort().forEach(d=>['Obiad','Kolacja'].forEach(sl=>{const id=S.plan[d][sl];if(!id)return;const a=analyze(RECIPES.find(r=>r.id===id),undefined,pool);
+  planToList(){const pool=JSON.parse(JSON.stringify(S.products));let n=0,skipped=0;
+    Object.keys(S.plan).filter(d=>d>=addDays(0)).sort().forEach(d=>['Obiad','Kolacja'].forEach(sl=>{const id=S.plan[d][sl];if(!id)return;if(conflicts(RECIPES.find(r=>r.id===id)).length){skipped++;return}const a=analyze(RECIPES.find(r=>r.id===id),undefined,pool);
       n+=missingToList(a);a.ings.forEach(i=>{let need=i.nb;i.m.forEach(p=>{if(need<=0)return;const[pb,pu]=toBase(p.qty,p.unit);let np=conv(need,i.bu,pu,i.name);if(np==null)np=pb;const u=Math.min(np,pb);const back=conv(u,pu,i.bu,i.name);need-=back==null?need:back;const left=pb-u;p.qty=p.unit==='kg'||p.unit==='l'?left/1000:left})})}));
-    toast(n?`Dodano ${n} pozycji do listy zakupów`:'Masz wszystko na zaplanowane dania 🎉');render()},
+    toast((n?`Dodano ${n} pozycji do listy zakupów`:'Masz wszystko na zaplanowane dania 🎉')+(skipped?`. Pominięto ${skipped} dań niezgodnych z Twoimi ustawieniami`:''));render()},
   // domownicy
   setMe(id){S.me=id;save();toast('Jesteś teraz: '+meName());render()},
   addMember(){const v=$('#memIn').value.trim();if(!v)return;const E=['🧑','👩','👨','🧒','👵','👴','🧔'];S.members.push({id:uid('m'),name:v,e:E[S.members.length%E.length]});save();toast('Dodano: '+v);render()},
@@ -939,7 +1032,7 @@ const A={
   svToggle(k,v){const a=U.sv[k],i=a.indexOf(v);i>=0?a.splice(i,1):a.push(v);render()},
   svAddDis(){const v=norm($('#svDis').value);if(v&&!U.sv.dislikes.includes(v))U.sv.dislikes.push(v);render()},
   svWho(k){const n={solo:1,wsp:3,para:2,rodzina:4}[k];U.sv.who=k;U.sv.people=n;render()},
-  svStep(d){if(d>0&&U.svStep===SV_N-1){S.prefs=U.sv;S.alerts.on=!!S.prefs.notif;U.rf.time=S.prefs.time||0;U.rf.diff=S.prefs.level==='new'?'Łatwy':'all';A.svDone('✓ Zapisano preferencje – przepisy dopasowane');return}U.svStep=Math.max(0,U.svStep+d);render()},
+  svStep(d){if(d>0&&U.svStep===SV_N-1){S.prefs=U.sv;S.prefs.asked=true;S.alerts.on=!!S.prefs.notif;U.rf.time=S.prefs.time||0;U.rf.diff=S.prefs.level==='new'?'Łatwy':'all';A.svDone('✓ Zapisano preferencje – przepisy dopasowane');return}U.svStep=Math.max(0,U.svStep+d);render()},
   svSkip(){A.svDone('Pominięto ankietę – możesz wrócić w „Więcej”')},
   svDone(msg){S.onboarded=true;U.survey=false;U.sv=null;U.svStep=0;save();U.stack=[];U.screen=U.screen||'start';render();toast(msg)},
   alertSet(k,v){S.alerts[k]=v;save();render()},
