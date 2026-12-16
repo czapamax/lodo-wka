@@ -20,3 +20,26 @@ Otwórz `index.html` w przeglądarce (najlepiej w trybie telefonu) albo włącz 
 - Premium: płatność symulowana + przełącznik testowy
 
 Dane zapisują się tylko w przeglądarce (localStorage). „Więcej → Resetuj prototyp” przywraca dane przykładowe.
+
+
+## Wersja PWA (instalowalna aplikacja)
+
+Po uruchomieniu z adresu https (np. GitHub Pages) aplikacja:
+
+- da się zainstalować na telefonie (Chrome: „Zainstaluj aplikację”, iPhone: Safari → Udostępnij → „Do ekranu początkowego”),
+- działa offline (service worker, `sw.js`),
+- używa prawdziwego aparatu i **skanuje kody kreskowe** (EAN-13/8, UPC; biblioteka ZXing w `vendor/`, licencja MIT),
+- wysyła powiadomienia systemowe o kończących się produktach (raz dziennie, przy otwarciu aplikacji),
+- zna 60 przepisów, zamienniki składników i skrócone terminy dla otwartych opakowań.
+
+### Prywatność
+
+- Dane (lodówka, lista zakupów) są tylko w `localStorage` przeglądarki. Brak konta i serwera.
+- Obraz z aparatu nie jest nigdzie wysyłany.
+- **Open Food Facts** jest domyślnie **wyłączone**. Po włączeniu (Więcej → Prywatność) aplikacja wysyła do `world.openfoodfacts.org` wyłącznie numer zeskanowanego kodu (serwer widzi też adres IP). Dane OFF: licencja ODbL, tworzone przez użytkowników.
+- Zdjęcie lodówki i paragonu nadal jest **symulowane** (wyniki przykładowe).
+- Przypomnienia o stałej porze przy zamkniętej aplikacji wymagałyby serwera push – ich nie ma.
+
+### GitHub Pages
+
+Settings → Pages → Deploy from a branch → `main`, `/ (root)`. Adres: `https://czapamax.github.io/lodo-wka/`.
