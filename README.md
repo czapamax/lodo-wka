@@ -71,3 +71,7 @@ Settings → Pages → Deploy from a branch → `main`, `/ (root)`. Adres: `http
 - Produkt bez opisu przy ustawionych alergiach jest oznaczony jako „nieznany skład”. Opcja „nie znam składu” traktuje go jak potencjalny alergen.
 - Jeśli produkt z lodówki (np. mleko owsiane zamiast mleka) wnosi alergen, którego nie ma w przepisie, na ekranie przepisu pojawia się ostrzeżenie.
 - Dodano 10 przepisów z wołowiną, schabem, indykiem, dorszem, krewetkami, tofu, fasolą, dynią i mięsem mielonym (r61–r70).
+
+## Lista 300 produktów (v9)
+
+`data/products.js` zawiera 300 typowych produktów. Każdy ma kategorię aplikacji, składnik, który widzą przepisy, alergeny, „może zawierać”, rodzaj (mięso, ryba, nabiał…), typowy termin ważności oraz domyślną jednostkę i ilość. W oknie „Dodaj produkt” przycisk „Wybierz z listy produktów” pokazuje je według kategorii z wyszukiwarką, a wpisywanie nazwy podpowiada tę samą listę. Aby dodać kolejny produkt, dopisz wiersz w tym pliku.

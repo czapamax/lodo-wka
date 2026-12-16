@@ -176,6 +176,7 @@ table.cmp td:nth-child(n+2){text-align:center;width:66px;font-weight:800}
 </div>
 <script src="vendor/zxing.min.js"></script>
 <script src="data/recipes-detail.js"></script>
+<script src="data/products.js"></script>
 <script>
 "use strict";
 /* ---------- Pomocnicze ---------- */
@@ -398,10 +399,10 @@ const EMRE=new RegExp('['+[...new Set(EMAP.flatMap(x=>[...x[0]]))].join('')+']',
 function icons(h){h=h.replace(/\uFE0F/g,'');for(const[e,n]of EMAP)h=h.split(e).join(n?ic(n):'');return h}
 
 /* ---------- Nazwy i jednostki ---------- */
-const AL=[[/bułka tarta/,'bułka tarta'],[/lasagne/,'makaron lasagne'],[/makaron|spaghetti|penne|świderki|tagliatelle|fusilli|farfalle|kokardki|rurki|rigatoni|nitki|wstążki|łazanki|muszelki/,'makaron'],[/passat|przecier pomidor|sos pomidor|pomidory krojone|pomidory w puszce/,'passata'],[/pomidor/,'pomidor'],[/jogurt/,'jogurt'],[/śmietan/,'śmietana'],
+const AL=[[/papryk\w* (słodk|ostr|wędzon|mielon)|papryka mielona|cebul\w* suszon|czosnek granulowan|czosnek w proszku/,'przyprawy'],[/koncentrat/,'koncentrat pomidorowy'],[/suszon\w* pomidor|pomidor\w* suszon/,'pomidory suszone'],[/ogórk?i? (kiszon|konserwow)|kiszon\w* ogór/,'ogórki kiszone'],[/kapust\w* kiszon|kiszon\w* kapust/,'kapusta kiszona'],[/szynk/,'szynka'],[/łosoś wędzon|wędzon\w* łosoś/,'łosoś wędzony'],[/masło orzech/,'masło orzechowe'],[/mleczko kokos|mleko kokos/,'mleko kokosowe'],[/mąka (ziemniaczana|kukurydziana)|skrobia/,'skrobia'],[/bułka tarta/,'bułka tarta'],[/lasagne/,'makaron lasagne'],[/makaron|spaghetti|penne|świderki|tagliatelle|fusilli|farfalle|kokardki|rurki|rigatoni|nitki|wstążki|łazanki|muszelki/,'makaron'],[/passat|przecier pomidor|sos pomidor|pomidory krojone|pomidory w puszce/,'passata'],[/pomidor/,'pomidor'],[/jogurt/,'jogurt'],[/śmietan/,'śmietana'],
  [/^ser$|^ser (żółty|gouda|edamski|cheddar|mozzarell)|gouda|edamski|cheddar/,'ser żółty'],[/parmezan|grana/,'parmezan'],[/ricott/,'ricotta'],[/indyk|indycz/,'indyk'],[/kurczak|pierś/,'kurczak'],[/jajk|jaja|jajo/,'jajka'],[/mleko/,'mleko'],[/masł/,'masło'],
  [/banan/,'banan'],[/jabł/,'jabłko'],[/cebul/,'cebula'],[/czosnek/,'czosnek'],[/papryk/,'papryka'],[/cukini/,'cukinia'],[/szpinak/,'szpinak'],[/ziemniak/,'ziemniak'],[/marchew/,'marchew'],[/ryż/,'ryż'],[/mąk/,'mąka'],
- [/ciecierzyc/,'ciecierzyca'],[/tortill/,'tortilla'],[/chleb|bagiet|bułk/,'chleb'],[/płatki/,'płatki owsiane'],[/bazyli/,'bazylia'],[/ogór/,'ogórek'],[/łosoś/,'łosoś'],[/szynk/,'szynka'],[/kefir/,'kefir'],[/awokado/,'awokado'],[/cytryn/,'cytryna']];
+ [/ciecierzyc/,'ciecierzyca'],[/tortill/,'tortilla'],[/chleb|bagiet|bułk/,'chleb'],[/płatki (owsiane|górskie|błyskawiczne)|owsiank/,'płatki owsiane'],[/bazyli/,'bazylia'],[/ogór/,'ogórek'],[/łosoś/,'łosoś'],[/szynk/,'szynka'],[/kefir/,'kefir'],[/awokado/,'awokado'],[/cytryn/,'cytryna']];
 const canon=name=>{const n=String(name||'').toLowerCase().replace(/[\d%.,]+/g,'').replace(/\s+/g,' ').trim();for(const[re,k]of AL)if(re.test(n))return k;const ei=typeof ingInfo==='function'?ingInfo(n):null;if(ei&&ei.key&&ei.key!==n){return ei.key}return n};
 const gramsPer=k=>({pomidor:120,papryka:150,cebula:100,czosnek:40,cukinia:250,banan:120,'jabłko':180,jajka:55,chleb:500,tortilla:60,ziemniak:150,kurczak:300,szpinak:150,marchew:80,'ogórek':150,awokado:200,cytryna:100,ricotta:250,'ser żółty':200,'łosoś':250,'szynka':150}[k]||150);
 function conv(q,from,to,name){if(from===to)return q;const g=u=>u==='g'||u==='ml',pc=u=>u==='szt'||u==='opak';if(g(from)&&g(to))return q;const k=canon(name);
@@ -472,10 +473,12 @@ E('wafle ryżowe','Produkty suche','','soja,sezam','','wafle ryżowe|chrupki kuk
 INGR.forEach(e=>{e.may=e.may.map(x=>x==='PROC'?PROC:x).join(',').split(',').filter(Boolean)});
 const _ik=new Map();
 const ingNorm=n=>String(n||'').toLowerCase().replace(/[\d%.,()/]+/g,' ').replace(/\s+/g,' ').trim();
+const PNAME=new Map();
+if(typeof PRODUCTS!=='undefined')PRODUCTS.forEach(([name,cat,key,al,may,kind,days,unit,qty])=>PNAME.set(ingNorm(name),{name,key:key||ingNorm(name),cat,al:al?al.split(','):[],may:may?may.split(','):[],kind:kind||'',days,unit,qty,note:'',exact:true}));
 const ALG_ALL=['gluten','laktoza','jaja','orzechy','ziemne','soja','ryby','skorupiaki','seler','sezam','gorczyca'];
 function customInfo(n){const c=typeof S!=='undefined'&&S.custom&&S.custom[n];if(!c||c.skipped)return null;
   return{key:c.as||n,cat:c.cat||'Inne',al:c.al||[],may:c.unknownAl?ALG_ALL.filter(a=>!(c.al||[]).includes(a)):[],kind:c.kind||'',re:null,note:c.unknownAl?'Skład tego produktu podałeś jako nieznany, więc traktujemy go ostrożnie. Sprawdź etykietę.':'',custom:true}}
-function ingInfo(name){const n=ingNorm(name);if(!n)return null;const cu=customInfo(n);if(cu)return cu;if(_ik.has(n))return _ik.get(n);let best=null,bl=0;
+function ingInfo(name){const n=ingNorm(name);if(!n)return null;const cu=customInfo(n);if(cu)return cu;const pn=PNAME.get(n);if(pn)return pn;if(_ik.has(n))return _ik.get(n);let best=null,bl=0;
   for(const e of INGR){const m=n.match(e.re);if(m&&m[0].length>bl){best=e;bl=m[0].length}}_ik.set(n,best);return best}
 const ALGNAME={gluten:'gluten',laktoza:'mleko / laktoza',jaja:'jaja',orzechy:'orzechy',ziemne:'orzeszki ziemne',soja:'soja',ryby:'ryby',skorupiaki:'skorupiaki i mięczaki',seler:'seler',sezam:'sezam',gorczyca:'gorczyca',siarczyny:'siarczyny'};
 const _rk=new Map();
@@ -551,7 +554,7 @@ function rcpForm(){const c=U.cam,r=c.rcp||(c.rcp={shop:'',d:addDays(0)});const t
 
 /* ---------- Trwałość, zamienniki, kody ---------- */
 const SHELF={mleko:[5,3],jogurt:[14,4],'śmietana':[14,4],'ser żółty':[45,14],ricotta:[10,3],parmezan:[90,30],'masło':[60,30],jajka:[28,28],kurczak:[3,1],'łosoś':[3,1],szynka:[10,3],pomidor:[7,4],papryka:[10,5],cebula:[30,7],czosnek:[60,14],cukinia:[7,3],szpinak:[5,2],banan:[6,3],'jabłko':[21,10],chleb:[4,2],tortilla:[14,5],ziemniak:[60,14],marchew:[21,7],'ogórek':[7,3],awokado:[5,2],cytryna:[21,7],kefir:[10,3],'ryż':[365,365],makaron:[540,540],'mąka':[270,180],ciecierzyca:[730,3],passata:[540,4],'płatki owsiane':[365,90],bazylia:[7,3]};
-const shelfDays=(name,cat,opened)=>{const t=SHELF[canon(name)];return t?(opened?t[1]:t[0]):catDays(cat)};
+const shelfDays=(name,cat,opened)=>{const pn=PNAME.get(ingNorm(name));if(pn&&pn.days)return opened?Math.max(1,Math.round(pn.days*(pn.days>60?0.3:0.5))):pn.days;const t=SHELF[canon(name)];return t?(opened?t[1]:t[0]):catDays(cat)};
 const shelfOpen=name=>{const t=SHELF[canon(name)];return t?t[1]:null};
 const SUBS={'śmietana':['jogurt'],jogurt:['śmietana'],'ser żółty':['parmezan','ricotta'],parmezan:['ser żółty'],mleko:['kefir'],kefir:['jogurt','mleko'],passata:['pomidor'],tortilla:['chleb'],banan:['jabłko'],'twaróg':['ricotta'],ricotta:['twaróg']};
 const ean13=b=>{let t=0;for(let i=0;i<12;i++)t+=(+b[i])*(i%2?3:1);return b+((10-t%10)%10)};
@@ -937,12 +940,18 @@ const profLine=m=>{const a=(m.allergies||[]).map(x=>ALGNAME[x]||x);return (m.die
 const GENERIC=new Set(['mięso','sos w słoiku']);
 const isKnown=name=>{const n=ingNorm(name);if(S.custom&&S.custom[n])return true;const e=ingInfo(name);return !!e&&!GENERIC.has(e.key)};
 const unknownProducts=()=>{const seen=new Set(),out=[];S.products.forEach(p=>{const n=ingNorm(p.name);if(n&&!seen.has(n)&&!isKnown(p.name)){seen.add(n);out.push(p.name)}});return out};
+const PLIST=typeof PRODUCTS!=='undefined'?PRODUCTS.map(([name,cat,key,al,may,kind,days,unit,qty],i)=>({i,name,cat,al:al?al.split(','):[],days,unit,qty})):[];
+function pickList(s){const q=norm(s.q||'');const l=PLIST.filter(e=>q?norm(e.name).includes(q):e.cat===s.cat);
+  if(!l.length)return '<div class="empty small mut">Brak wyników. Wpisz nazwę ręcznie.</div>';
+  return l.map(e=>{const al=[...e.al.map(a=>ALGNAME[a]||a)];
+    return `<div class="li" onclick="A.pickPut(${e.i})" style="cursor:pointer"><div class="av">${emoOf(e.name,e.cat)}</div><div class="grow"><b class="small">${esc(e.name)}</b><div class="tiny mut">${esc(e.cat)} · ważne ok. ${e.days} dni${al.length?' · alergeny: '+esc(al.join(', ')):''}</div></div></div>`}).join('')}
 function sheetView(){const s=U.sheet;if(!s)return '';let h='';
   if(s.type==='product'){const p=s.id?S.products.find(x=>x.id===s.id):null;const d=s.draft;
     h=`<h3>${p?'Edytuj produkt':'Dodaj produkt'}</h3><p class="mut small" style="margin:0">${p?'Zmień dane albo oznacz jako zużyte.':'Wpisz ręcznie lub użyj aparatu.'}</p>
      ${!p?`<div class="row" style="margin-top:12px"><button class="btn sec grow sm" onclick="A.fromSheetToCam('date')">📅 Data aparatem</button><button class="btn sec grow sm" onclick="A.fromSheetToCam('receipt')">🧾 Paragon ${isPro()?'':'<span class="pro">PRO</span>'}</button></div>`:''}
+     ${!p?`<button class="btn sec full sm" style="margin-top:12px" onclick="A.pickOpen()">📋 Wybierz z listy produktów (${PLIST.length})</button>`:''}
      <label class="lb">Nazwa</label><input class="in" id="fName" value="${esc(d.name)}" placeholder="np. Jogurt naturalny" list="sugg" oninput="A.autoCat(this.value)">
-     <datalist id="sugg">${[...new Set([...INGR.map(e=>e.key),...RECIPES.flatMap(r=>r.ing.map(i=>i[0]))])].sort((a,b)=>a.localeCompare(b,'pl')).map(n=>`<option value="${esc(n.charAt(0).toUpperCase()+n.slice(1))}">`).join('')}</datalist>
+     <datalist id="sugg">${[...new Set([...INGR.map(e=>e.key),...[...PNAME.values()].map(e=>e.name),...RECIPES.flatMap(r=>r.ing.map(i=>i[0]))])].sort((a,b)=>a.localeCompare(b,'pl')).map(n=>`<option value="${esc(n.charAt(0).toUpperCase()+n.slice(1))}">`).join('')}</datalist>
      <div class="row"><div style="width:42%"><label class="lb">Ilość</label><input class="in" id="fQty" type="number" min="0" step="any" value="${d.qty}"></div>
       <div class="grow"><label class="lb">Jednostka</label><select class="in" id="fUnit">${UNITS.map(u=>`<option ${u===d.unit?'selected':''}>${u}</option>`).join('')}</select></div></div>
      <label class="lb">Kategoria</label><select class="in" id="fCat">${CATS.map(c=>`<option value="${c.n}" ${c.n===d.cat?'selected':''}>${c.e} ${c.n}</option>`).join('')}</select>
@@ -984,6 +993,12 @@ function sheetView(){const s=U.sheet;if(!s)return '';let h='';
      <label class="lb" style="margin-top:12px">Czego nie lubi</label><div class="chips wrap">${DISL.map(k=>`<button class="chip ${d.dislikes.includes(k)?'on':''}" onclick="A.profTog('dislikes','${k}')">${esc(k)}</button>`).join('')}</div>
      <p class="tiny mut" style="margin-top:12px">To pomoc, a nie gwarancja bezpieczeństwa. Zawsze czytaj skład na opakowaniu. Przy ciężkiej alergii skonsultuj się z lekarzem.</p>
      <button class="btn pri full" onclick="A.profSave()">✓ Zapisz</button><button class="btn ghost full" style="margin-top:8px" onclick="A.profReset()">Użyj ustawień z ankiety</button>`}
+  if(s.type==='catpick'){
+    h=`<h3>Wybierz produkt</h3><div class="row" style="margin-top:8px"><button class="btn ghost sm" onclick="A.pickBack()">← Wróć</button></div>
+     <input class="in" id="pkQ" placeholder="Szukaj na liście…" value="${esc(s.q)}" oninput="A.pkSearch(this.value)" style="margin-top:8px">
+     <div class="chips wrap" style="margin-top:8px">${CATS.map(c=>`<button class="chip ${s.cat===c.n&&!s.q?'on':''}" onclick="A.pkCat('${c.n}')">${c.e} ${c.n}</button>`).join('')}</div>
+     <div id="pkList" style="margin-top:8px;max-height:48vh;overflow:auto">${pickList(s)}</div>
+     <p class="tiny mut" style="margin-top:8px">Nie ma Twojego produktu? Wróć i wpisz nazwę ręcznie, a potem uzupełnij jego opis.</p>`}
   if(s.type==='ident'){const d=s.draft;
     h=`<h3>Co to za produkt?</h3><p class="mut small" style="margin:0"><b>${esc(s.name)}</b> nie ma jeszcze w naszej bazie. Powiedz nam kilka rzeczy, a przepisy będą z nim współpracować, a filtr alergii będzie wiedział, czego unikać.</p>
      <label class="lb" style="margin-top:12px">Rodzaj</label><div class="chips wrap">${[['','🌱 Roślinny lub inny'],['mięso','🥩 Mięso'],['ryba','🐟 Ryba lub owoce morza'],['nab','🥛 Nabiał'],['jaj','🥚 Jajka']].map(([k,l])=>`<button class="chip ${d.kind===k?'on':''}" onclick="A.idSet('kind','${k}')">${l}</button>`).join('')}</div>
@@ -1022,7 +1037,7 @@ const A={
   productSheet(id){const p=id&&S.products.find(x=>x.id===id);U.sheet={type:'product',id:id||null,draft:p?{...p}:{name:'',qty:1,unit:'szt',cat:'Inne',exp:addDays(7),owner:U.own==='mine'?S.me:'wspolne',price:''}};render()},
   readDraft(){const d=U.sheet.draft;d.name=$('#fName').value.trim();d.qty=parseFloat($('#fQty').value)||0;d.unit=$('#fUnit').value;d.cat=$('#fCat').value;d.exp=$('#fExp').value||addDays(7);d.price=parseFloat($('#fPrice').value)||0;d.opened=$('#fOpen')?$('#fOpen').checked:!!d.opened;return d},
   toggleOpened(v){const d=A.readDraft();d.opened=v;if(v){const o=shelfOpen(d.name);if(o!=null){const lim=addDays(o);if(d.exp>lim)d.exp=lim}}render()},
-  autoCat(v){if(!U.sheet.id){const c=catOf(v);$('#fCat').value=c;const e=$('#fExp');if(e&&!U.sheet.expTouched)e.value=addDays(shelfDays(v,c,U.sheet.draft.opened))}},
+  autoCat(v){if(!U.sheet.id){const c=catOf(v);$('#fCat').value=c;const ex=PNAME.get(ingNorm(v));if(ex){const fu=$('#fUnit'),fq=$('#fQty');if(fu&&UNITS.includes(ex.unit))fu.value=ex.unit;if(fq)fq.value=ex.qty}const e=$('#fExp');if(e&&!U.sheet.expTouched)e.value=addDays(shelfDays(v,c,U.sheet.draft.opened))}},
   sheetOwner(k){A.readDraft();U.sheet.draft.owner=k;render()},
   saveProduct(){const d=A.readDraft();if(!d.name){toast('Wpisz nazwę produktu');return}if(d.qty<=0){toast('Podaj ilość większą od zera');return}
     if(U.sheet.id){Object.assign(S.products.find(x=>x.id===U.sheet.id),d);toast('✓ Zapisano zmiany')}else{addProduct(d);if(d.price>0)addReceipt({shop:'Dodane ręcznie',items:[{name:d.name,qty:d.qty,unit:d.unit,cat:d.cat,price:d.price}],src:'produkt'});toast('✓ Dodano: '+d.name)}save();U.sheet=null;render()},
@@ -1102,6 +1117,13 @@ const A={
     toast((n?`Dodano ${n} pozycji do listy zakupów`:'Masz wszystko na zaplanowane dania 🎉')+(skipped?`. Pominięto ${skipped} dań niezgodnych z Twoimi ustawieniami`:''));render()},
   // domownicy
   setMe(id){S.me=id;save();toast('Jesteś teraz: '+meName());render()},
+  pickOpen(){const sh=U.sheet;const d=sh.draft;const g=id=>document.getElementById(id);
+    if(g('fName'))d.name=g('fName').value;if(g('fQty'))d.qty=parseFloat(g('fQty').value)||1;if(g('fUnit'))d.unit=g('fUnit').value;if(g('fPrice'))d.price=g('fPrice').value;if(g('fExp')){d.exp=g('fExp').value}
+    U.sheet={type:'catpick',cat:'Nabiał',q:'',prev:sh};render()},
+  pickBack(){U.sheet=U.sheet.prev;render()},
+  pkCat(c){U.sheet.cat=c;U.sheet.q='';render()},
+  pkSearch(v){U.sheet.q=v;const el=document.getElementById('pkList');if(el)el.innerHTML=icons(pickList(U.sheet))},
+  pickPut(i){const e=PLIST[i];const prev=U.sheet.prev,d=prev.draft;d.name=e.name;d.cat=e.cat;if(UNITS.includes(e.unit))d.unit=e.unit;d.qty=e.qty;d.exp=addDays(e.days);prev.expTouched=false;U.sheet=prev;render()},
   identOpen(){const l=unknownProducts();if(!l.length){U.sheet=null;render();return}const name=l[0],ei=ingInfo(name);
     U.sheet={type:'ident',name,left:l.length,draft:{kind:'',cat:catOf(name)||'Inne',al:[],unknownAl:false,as:''}};render()},
   idSet(k,v){U.sheet.draft[k]=v;if(k==='unknownAl'&&v)U.sheet.draft.al=[];render()},
