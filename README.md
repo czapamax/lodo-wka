@@ -87,3 +87,7 @@ Dodano przepisy r71–r82 (jajecznica z boczkiem, omlet, wrap, jajka po turecku,
 ## 12 przepisów obiadowych (v12)
 
 Dodano przepisy r83–r94 (carbonara, bolognese, gnocchi z indykiem, udka z kurczaka, stir-fry, klopsiki z indyka, łosoś teriyaki, pstrąg, polędwiczka, gulasz wołowy, chili sin carne, bowl z tofu). Na 2 porcje, ze szczegółowymi krokami. Na ekranie Przepisy jest filtr „Obiady”. Poprawiono dopasowanie nazw: gnocchi, dymka, fasolka szparagowa, łosoś (w odmianie „łososia”), komosa ryżowa, ocet jabłkowy, makaron ryżowy. Przepisy robocze, niezweryfikowane przez dietetyka.
+
+## 12 przepisów kolacyjnych (v13)
+
+Dodano przepisy r95–r106 (caprese, grzanki z hummusem, pasta jajeczna, sałatka z kuskusem, serek wiejski, śledzie, quesadilla, zapiekanka z bagietki, pita z tofu, frittata, krem z dyni, krem pomidorowy z soczewicą) i filtr „Kolacje”. Poprawiono dopasowanie: skyr i serek wiejski są osobno, ocet balsamiczny osobno od jabłkowego, mleczko kokosowe nie jest już liczone jako nabiał, dodano pieczywo chrupkie. Przepisy robocze, niezweryfikowane przez dietetyka.
