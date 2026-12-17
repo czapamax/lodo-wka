@@ -83,3 +83,7 @@ Lista zakupów korzysta z tego samego katalogu produktów co lodówka: podpowied
 ## 12 przepisów śniadaniowych (v11)
 
 Dodano przepisy r71–r82 (jajecznica z boczkiem, omlet, wrap, jajka po turecku, twarożek, tosty z ciabatty, tofucznica, placuszki twarogowe, nocna owsianka, tosty francuskie, kasza jaglana z mango, bowl ze skyrem). Wszystkie składniki pochodzą z katalogu 300 produktów, przepisy mają szczegółowe kroki, a alergeny i dietę aplikacja liczy ze składników. Na ekranie Przepisy jest filtr „Śniadania”. Przepisy robocze, niezweryfikowane przez dietetyka.
+
+## 12 przepisów obiadowych (v12)
+
+Dodano przepisy r83–r94 (carbonara, bolognese, gnocchi z indykiem, udka z kurczaka, stir-fry, klopsiki z indyka, łosoś teriyaki, pstrąg, polędwiczka, gulasz wołowy, chili sin carne, bowl z tofu). Na 2 porcje, ze szczegółowymi krokami. Na ekranie Przepisy jest filtr „Obiady”. Poprawiono dopasowanie nazw: gnocchi, dymka, fasolka szparagowa, łosoś (w odmianie „łososia”), komosa ryżowa, ocet jabłkowy, makaron ryżowy. Przepisy robocze, niezweryfikowane przez dietetyka.
