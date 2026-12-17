@@ -79,3 +79,7 @@ Settings → Pages → Deploy from a branch → `main`, `/ (root)`. Adres: `http
 ## Lista zakupów z katalogiem (v10)
 
 Lista zakupów korzysta z tego samego katalogu produktów co lodówka: podpowiedzi nazw, przycisk „Z listy produktów” (można dodać kilka naraz), ilość i jednostka (podpowiadane z katalogu), grupowanie według kategorii oraz ostrzeżenia o alergenach i nieznanym składzie.
+
+## 12 przepisów śniadaniowych (v11)
+
+Dodano przepisy r71–r82 (jajecznica z boczkiem, omlet, wrap, jajka po turecku, twarożek, tosty z ciabatty, tofucznica, placuszki twarogowe, nocna owsianka, tosty francuskie, kasza jaglana z mango, bowl ze skyrem). Wszystkie składniki pochodzą z katalogu 300 produktów, przepisy mają szczegółowe kroki, a alergeny i dietę aplikacja liczy ze składników. Na ekranie Przepisy jest filtr „Śniadania”. Przepisy robocze, niezweryfikowane przez dietetyka.
