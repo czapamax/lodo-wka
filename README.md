@@ -121,3 +121,6 @@ Przeprojektowana warstwa wizualna: ciepłe kremowe tło, głęboka zieleń i sto
 
 ## v21 – tło na panelu Lodówka
 - Zdjęcie wnętrza lodówki (`img/lodowka.jpg`) jako tło tylko na ekranie Lodówka; ściemnione w motywie czarnym, rozjaśnione w białym. Dodane do cache offline (sw.js v19).
+
+## v22 – tła na panelach Przepisy i Więcej
+- `img/przepisy.jpg` (blat z przyprawami) na ekranie Przepisy, `img/wiecej.jpg` (jasna tkanina ze złotem) na ekranie Więcej; wygaszane w motywie czarnym. Cache offline: sw.js v20.

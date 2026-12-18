@@ -479,6 +479,13 @@ html[data-theme=light] input[type=checkbox].chk{width:26px;height:26px}
 html[data-theme=dark] #phone[data-bg=fridge]::before{opacity:.85;filter:brightness(.6) saturate(.8) contrast(1.05)}
 html[data-theme=dark] #phone[data-bg=fridge]::after{background:linear-gradient(rgba(18,18,18,.9),rgba(18,18,18,.4) 30%,rgba(18,18,18,.25))}
 html[data-theme=light] #phone[data-bg=fridge]::after{background:linear-gradient(rgba(250,248,244,.92),rgba(250,248,244,.6) 35%,rgba(250,248,244,.5))}
+
+#phone[data-bg=recipes]::before{background-image:url(img/przepisy.jpg);opacity:1}
+#phone[data-bg=more]::before{background-image:url(img/wiecej.jpg);opacity:1}
+#phone[data-bg=recipes]::after,#phone[data-bg=more]::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(250,247,238,.9),rgba(250,247,238,.5) 30%,rgba(250,247,238,.4))}
+html[data-theme=dark] #phone[data-bg=recipes]::before,html[data-theme=dark] #phone[data-bg=more]::before{opacity:.85;filter:brightness(.55) saturate(.8) contrast(1.05)}
+html[data-theme=dark] #phone[data-bg=recipes]::after,html[data-theme=dark] #phone[data-bg=more]::after{background:linear-gradient(rgba(18,18,18,.9),rgba(18,18,18,.4) 30%,rgba(18,18,18,.25))}
+html[data-theme=light] #phone[data-bg=recipes]::after,html[data-theme=light] #phone[data-bg=more]::after{background:linear-gradient(rgba(250,248,244,.9),rgba(250,248,244,.5) 30%,rgba(250,248,244,.4))}
 </style>
 </head>
 <body>
@@ -1033,7 +1040,7 @@ function consentView(){return `<div class="survey"><div style="flex:1;overflow:a
  <label class="row" style="margin:14px 2px;align-items:flex-start;gap:10px;cursor:pointer"><input type="checkbox" class="chk" ${U.consentChk?'checked':''} onchange="A.consentTog()" style="margin-top:3px"><span class="small">Przeczytałem(-am) i rozumiem powyższe. Wiem, że aplikacja nie gwarantuje bezpieczeństwa i że skład produktów muszę sprawdzać na opakowaniu.</span></label></div>
  <button class="btn pri full" id="consentBtn" ${U.consentChk?'':'disabled'} onclick="A.consentYes()">Rozumiem i zgadzam się</button></div>`}
 function render(){
-  {const ph=$('#phone');if(ph){const home=U.screen==='start'&&S.onboarded&&!U.survey&&consentOk();ph.dataset.bg=home?'full':(U.screen==='fridge'&&S.onboarded&&!U.survey&&consentOk()?'fridge':'off')}}
+  {const ph=$('#phone');if(ph){const home=U.screen==='start'&&S.onboarded&&!U.survey&&consentOk();ph.dataset.bg=home?'full':(['fridge','recipes','more'].includes(U.screen)&&S.onboarded&&!U.survey&&consentOk()?U.screen:'off')}}
   const app=$('#app');if(!consentOk()){app.innerHTML=icons(consentView());return}const c=$('#content');const keep=c&&U._last===U.screen?c.scrollTop:0;
   if(!S.onboarded||U.survey){app.innerHTML=icons(surveyView()+sheetView());return}
   if(U.screen!=='camera'&&U.stream)stopCam();
