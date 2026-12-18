@@ -24,7 +24,9 @@ button{font-family:inherit;color:inherit}
 .side .logo{font-size:44px}
 @media(max-width:820px){.side{display:none}}
 @media(max-width:520px){#stage{padding:0}#phone{width:100vw;height:100dvh;border-radius:0;box-shadow:none}}
-#app{height:100%;display:flex;flex-direction:column;position:relative}
+#phone::before{content:'';position:absolute;inset:0;background:url(img/tlo.jpg) center/cover no-repeat;opacity:0;pointer-events:none;transition:opacity .25s}
+#phone[data-bg=full]::before{opacity:1}#phone[data-bg=full]::after{content:'';position:absolute;left:0;right:0;top:0;height:300px;background:linear-gradient(rgba(250,247,238,.94),rgba(250,247,238,.82) 55%,rgba(250,247,238,0));pointer-events:none}#phone[data-bg=soft]::before{opacity:.2}
+#app{height:100%;display:flex;flex-direction:column;position:relative;z-index:1}
 .top{padding:calc(16px + env(safe-area-inset-top)) 18px 8px;display:flex;align-items:center;gap:10px;min-height:62px}
 .top h1{font-size:22px;margin:0;font-weight:800;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sp{flex:1}
@@ -349,7 +351,7 @@ function seed(){return{
 };}
 let S;
 try{S=JSON.parse(localStorage.getItem('lodowkowo'));if(!S||S.v!==4)S=seed()}catch(e){S=seed()}
-S.custom=S.custom||{};S.opts=S.opts||{off:false};S.eanMemo=S.eanMemo||{};S.receipts=S.receipts||[];S.prefs=Object.assign({who:'',time:0,level:'ok',budget:0,notif:true,asked:false},S.prefs);if(S.prefs.diet!=='all')S.prefs.diet='wege';S.alerts=S.alerts||{on:true,days:3,time:'18:00'};
+S.bg=S.bg||'start';S.custom=S.custom||{};S.opts=S.opts||{off:false};S.eanMemo=S.eanMemo||{};S.receipts=S.receipts||[];S.prefs=Object.assign({who:'',time:0,level:'ok',budget:0,notif:true,asked:false},S.prefs);if(S.prefs.diet!=='all')S.prefs.diet='wege';S.alerts=S.alerts||{on:true,days:3,time:'18:00'};
 const save=()=>{try{localStorage.setItem('lodowkowo',JSON.stringify(S))}catch(e){}};
 const U={expPeriod:'month',expOpen:null,screen:'start',params:{},stack:[],sheet:null,q:'',cat:'Wszystkie',own:'all',rf:{time:0,diff:'all',meal:'all'},showRest:false,survey:false,sv:null,svStep:0,
   cam:{mode:'barcode',phase:'aim',results:[],target:'',date:''},stream:null,camErr:'',scanT:null,installEvt:null};
@@ -677,6 +679,7 @@ function consentView(){return `<div class="survey"><div style="flex:1;overflow:a
  <label class="row" style="margin:14px 2px;align-items:flex-start;gap:10px;cursor:pointer"><input type="checkbox" class="chk" ${U.consentChk?'checked':''} onchange="A.consentTog()" style="margin-top:3px"><span class="small">Przeczytałem(-am) i rozumiem powyższe. Wiem, że aplikacja nie gwarantuje bezpieczeństwa i że skład produktów muszę sprawdzać na opakowaniu.</span></label></div>
  <button class="btn pri full" id="consentBtn" ${U.consentChk?'':'disabled'} onclick="A.consentYes()">Rozumiem i zgadzam się</button></div>`}
 function render(){
+  {const ph=$('#phone');if(ph){const home=U.screen==='start'&&S.onboarded&&!U.survey&&consentOk();ph.dataset.bg=S.bg==='off'?'off':home?'full':(S.bg==='all'?'soft':'off')}}
   const app=$('#app');if(!consentOk()){app.innerHTML=icons(consentView());return}const c=$('#content');const keep=c&&U._last===U.screen?c.scrollTop:0;
   if(!S.onboarded||U.survey){app.innerHTML=icons(surveyView()+sheetView());return}
   if(U.screen!=='camera'&&U.stream)stopCam();
@@ -885,6 +888,7 @@ savings(){const s=S.savings;const mx=Math.max(...s.weeks,1);const empty=!s.count
    ${s.log.length?`<div class="h2">Historia</div>`+s.log.slice(0,8).map(l=>`<div class="li"><span class="emo" style="width:38px;height:38px;font-size:18px">🍽️</span><div class="grow"><b class="small">${esc(l.t)}</b><div class="tiny mut">${fmtDate(l.d)}</div></div><b class="ok small">+${zl(l.zl)}</b></div>`).join(''):''}`;
   return{title:'Oszczędności',body:isPro()?inner:lockBox('savings',inner)}},
 
+look(){const o=[['start','Tylko na Starcie','Pełne zdjęcie na stronie głównej, reszta bez tła.'],['all','Wszędzie','Na Starcie pełne, na pozostałych ekranach delikatnie przygaszone.'],['off','Wyłączone','Zwykłe, jednolite tło.']];return{title:'Wygląd',body:`<div class="h2">Tło ze zdjęciem</div>${o.map(([v,t,d])=>`<div class="li" onclick="A.bgSet('${v}')"><div class="av">${S.bg===v?'✅':'⚪'}</div><div class="grow"><b>${t}</b><div class="tiny mut">${d}</div></div></div>`).join('')}`}},
 terms(){return{title:'Zastrzeżenia',body:`<p class="mut small">Wersja ${CONSENT_V}${S.consent?', zaakceptowana '+esc(new Date(S.consent.at).toLocaleString('pl-PL')):''}.</p>${termsList()}`}},
 privacy(){return{title:'Prywatność',body:`
    <div class="card"><b>Gdzie są Twoje dane</b><p class="small mut" style="margin:6px 0 0">Lodówka, lista zakupów i ustawienia są zapisane tylko w przeglądarce na tym urządzeniu. Nie ma konta ani serwera. Wyczyszczenie danych przeglądarki je usunie.</p></div>
@@ -929,7 +933,8 @@ more(){const it=(sc,i,l,sub,pro)=>`<div class="li" onclick="A.go('${sc}')"><div 
   return{title:'Więcej',body:`<div class="menu">
    ${it('favs','❤️','Ulubione',S.favs.length+' przepisów')}${it('shopping','🛒','Lista zakupów',S.shopping.filter(s=>!s.done).length+' do kupienia')}
    ${it('planner','📅','Planer posiłków','Tydzień obiadów i kolacji',1)}${it('savings','💚','Oszczędności','Ile jedzenia i pieniędzy uratowałeś',1)}${it('expenses','🧾','Wydatki','Paragony i podsumowanie wydanych pieniędzy')}
-   ${it('members','👨‍👩‍👧','Domownicy',S.members.length+' osoby · wspólna lodówka')}${U.installEvt||isIOS()&&!isStandalone()?`<div class="li" onclick="A.install()"><div class="av">${ic('download')}</div><div class="grow"><b>Zainstaluj aplikację</b><div class="tiny mut">Dodaj Lodówkowo do ekranu głównego</div></div><span class="mut">›</span></div>`:''}${it('terms','📜','Zastrzeżenia i zgoda','Na ile możesz polegać na aplikacji')}${it('privacy','🔒','Prywatność i dane','Gdzie są dane, aparat, Open Food Facts')}${it('settings','🔔','Powiadomienia',S.alerts.on?'alerty '+S.alerts.days+' dni przed końcem ważności':'wyłączone')}${it('premium','👑','Premium',isPro()?'Aktywne':'Odblokuj wszystkie funkcje')}
+   ${it('members','👨‍👩‍👧','Domownicy',S.members.length+' osoby · wspólna lodówka')}${U.installEvt||isIOS()&&!isStandalone()?`<div class="li" onclick="A.install()"><div class="av">${ic('download')}</div><div class="grow"><b>Zainstaluj aplikację</b><div class="tiny mut">Dodaj Lodówkowo do ekranu głównego</div></div><span class="mut">›</span></div>`:''}${it('terms','📜','Zastrzeżenia i zgoda','Na ile możesz polegać na aplikacji')}${it('look','🎨','Wygląd','Tło ze zdjęciem: '+({start:'tylko na Starcie',all:'wszędzie',off:'wyłączone'})[S.bg])}
+${it('privacy','🔒','Prywatność i dane','Gdzie są dane, aparat, Open Food Facts')}${it('settings','🔔','Powiadomienia',S.alerts.on?'alerty '+S.alerts.days+' dni przed końcem ważności':'wyłączone')}${it('premium','👑','Premium',isPro()?'Aktywne':'Odblokuj wszystkie funkcje')}
    <div class="li" onclick="A.openSurvey()"><div class="av">📝</div><div class="grow"><b>Preferencje (ankieta)</b><div class="tiny mut">Domownicy, dieta, alergie, czas, budżet</div></div><span class="mut">›</span></div>
    <div class="li"><div class="av">🧪</div><div class="grow"><b>Premium – tryb testowy</b><div class="tiny mut">Przełącznik dla testów prototypu</div></div><button class="switch ${isPro()?'on':''}" onclick="A.setPro(${!isPro()})"></button></div>
    <div class="li" onclick="A.reset()"><div class="av">↺</div><div class="grow"><b>Resetuj prototyp</b><div class="tiny mut">Przywraca dane przykładowe i ankietę</div></div></div></div>
@@ -1128,6 +1133,7 @@ const A={
     P(75,'Biedronka',[['Łosoś',300,'g',24],['Cytryna',2,'szt',4],['Ryż',1,'kg',6]]);
     save();render()},
   clearDemoReceipts(){const snap=snapshot();S.receipts=S.receipts.filter(r=>!r.demo);save();toast('Usunięto przykładowe paragony',restore(snap));render()},
+  bgSet(v){S.bg=v;save();render()},
   optOff(v){S.opts.off=v;save();render()},
   clearMemo(){S.eanMemo={};save();toast('Wyczyszczono zapamiętane kody');render()},
   notifAsk(){try{Notification.requestPermission().then(()=>{render();notifyExpiring(true)})}catch(e){}},

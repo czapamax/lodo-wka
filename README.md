@@ -91,3 +91,7 @@ Dodano przepisy r83–r94 (carbonara, bolognese, gnocchi z indykiem, udka z kurc
 ## 12 przepisów kolacyjnych (v13)
 
 Dodano przepisy r95–r106 (caprese, grzanki z hummusem, pasta jajeczna, sałatka z kuskusem, serek wiejski, śledzie, quesadilla, zapiekanka z bagietki, pita z tofu, frittata, krem z dyni, krem pomidorowy z soczewicą) i filtr „Kolacje”. Poprawiono dopasowanie: skyr i serek wiejski są osobno, ocet balsamiczny osobno od jabłkowego, mleczko kokosowe nie jest już liczone jako nabiał, dodano pieczywo chrupkie. Przepisy robocze, niezweryfikowane przez dietetyka.
+
+## Tło ze zdjęciem (v14)
+
+Zdjęcie `img/tlo.jpg` jest tłem aplikacji. W „Więcej → Wygląd” można wybrać: tylko na Starcie (domyślnie), wszędzie (na innych ekranach delikatnie przygaszone) lub wyłączone.
