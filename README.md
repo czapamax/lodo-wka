@@ -134,3 +134,6 @@ Przeprojektowana warstwa wizualna: ciepłe kremowe tło, głęboka zieleń i sto
 - Dopasowanie produktów do składników: koniec fałszywych par (sardynki ≠ pomidor, sałata masłowa ≠ masło, granat ≠ parmezan, sok jabłkowy ≠ jabłko, serek śmietankowy ≠ śmietana, olej sezamowy ≠ rzepakowy itd.). Rodziny rozdzielone wg realnych zamienników (np. orzechy każdy osobno, cięcia mięsa, bułki/chleb/bagietka, ryże specjalne). Realne zamienniki pokazywane są jako „zamiennik” (SUBS).
 - 83 produkty z jednostką „opak” mają teraz gramaturę (g/ml/szt), więc przepis sprawdza ilość.
 - Wskazówki bezpieczeństwa (`safety`) dopisane do 41 przepisów, które ich nie miały.
+
+## v25 – poprawka graficzna
+- Pola wyboru (jednostka, kategoria) w Lodówce i na Liście zakupów: naprawiony wzór ze złotych strzałek zamiast jednej strzałki (oba motywy).
