@@ -103,3 +103,8 @@ Przeprojektowana warstwa wizualna: ciepłe kremowe tło, głęboka zieleń i sto
 ## v17 – 36 nowych przepisów (r107–r142)
 - 12 śniadań, 12 obiadów i 12 kolacji (wiralowe hity, kuchnia azjatycka, fit). Wszystkie składniki rozpoznawane przez katalog 300 produktów; przepisy sprawdzone testem „pełna lodówka” (brak brakujących składników).
 - Dodano dopasowania: wiśnie, ananas, bataty. Alergeny i dieta wyliczane z listy składników (nie ręcznie).
+
+## v18 – 500 produktów w katalogu
+- Dodano 200 produktów (301–500): pieczywo specjalne, sery, mięsa i wędliny, ryby i owoce morza, makarony i kasze świata, warzywa, grzyby, owoce, strączki, orzechy, sosy, przyprawy, mąki, buliony i płyny. Każdy ma kategorię, alergeny, „może zawierać", rodzaj (mięso/ryba/nabiał), termin ważności i opakowanie.
+- Produkty są dostępne przy dodawaniu do lodówki i na liście zakupów (z podziałem na kategorie i ostrzeżeniami o alergenach).
+- Nowe produkty mają własne dopasowania (np. masło migdałowe ≠ masło), więc nie wpływają na działanie dotychczasowych przepisów.
