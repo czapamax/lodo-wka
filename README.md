@@ -95,3 +95,7 @@ Dodano przepisy r95–r106 (caprese, grzanki z hummusem, pasta jajeczna, sałatk
 ## Tło ze zdjęciem (v14)
 
 Zdjęcie `img/tlo.jpg` jest tłem aplikacji. Tło jest widoczne tylko na ekranie Start.
+
+## Nowy wygląd (v16)
+
+Przeprojektowana warstwa wizualna: ciepłe kremowe tło, głęboka zieleń i stonowane złoto Premium, nagłówki w czcionce Fraunces, tekst w Inter (czcionki są w folderze `fonts/`, bez zewnętrznych zapytań, licencja SIL OFL), nowe karty, chipy, przyciski, półprzezroczysty pasek dolny, banery i ekran powitalny. Ekran Start ma powitanie zależne od pory dnia i znak aplikacji w nagłówku.
