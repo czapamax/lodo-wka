@@ -99,3 +99,7 @@ Zdjęcie `img/tlo.jpg` jest tłem aplikacji. Tło jest widoczne tylko na ekranie
 ## Nowy wygląd (v16)
 
 Przeprojektowana warstwa wizualna: ciepłe kremowe tło, głęboka zieleń i stonowane złoto Premium, nagłówki w czcionce Fraunces, tekst w Inter (czcionki są w folderze `fonts/`, bez zewnętrznych zapytań, licencja SIL OFL), nowe karty, chipy, przyciski, półprzezroczysty pasek dolny, banery i ekran powitalny. Ekran Start ma powitanie zależne od pory dnia i znak aplikacji w nagłówku.
+
+## v17 – 36 nowych przepisów (r107–r142)
+- 12 śniadań, 12 obiadów i 12 kolacji (wiralowe hity, kuchnia azjatycka, fit). Wszystkie składniki rozpoznawane przez katalog 300 produktów; przepisy sprawdzone testem „pełna lodówka” (brak brakujących składników).
+- Dodano dopasowania: wiśnie, ananas, bataty. Alergeny i dieta wyliczane z listy składników (nie ręcznie).
