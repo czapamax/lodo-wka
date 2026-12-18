@@ -1006,7 +1006,7 @@ function bcReview(){const b=U.cam.bc;if(!b)return '';
    <label class="lb">Kategoria</label><select class="in" id="bcCat">${CATS.map(k=>`<option value="${k.n}" ${k.n===b.cat?'selected':''}>${k.e} ${k.n}</option>`).join('')}</select>
    <label class="lb">Data ważności</label><input class="in" id="bcExp" type="date" value="${b.exp}">
    <label class="lb">Cena (opcjonalnie, zł)</label><input class="in" id="bcPrice" type="number" min="0" step="0.01" placeholder="np. 3,99">
-   <label class="lb">Właściciel</label><select class="in" id="bcOwn"><option value="wspolne">Wspólne</option>${S.members.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('')}</select>
+   <input type="hidden" id="bcOwn" value="wspolne">
    <label class="row" style="margin-top:14px;gap:10px"><input type="checkbox" class="chk" id="bcMem" ${b.src==='zapamiętane przez Ciebie'?'':'checked'}><span class="small">Zapamiętaj nazwę dla tego kodu (tylko na tym telefonie)</span></label></div>
    <button class="btn pri full" onclick="A.saveBc()">✓ Zapisz do lodówki</button><button class="btn ghost full" style="margin-top:8px" onclick="A.camRetry()">↺ Skanuj ponownie</button>`}
 function afterRender(){
@@ -1150,7 +1150,6 @@ start(){
 fridge(){
   const mineN=S.products.filter(p=>p.owner===S.me).length;
   return{title:'Lodówka',body:`
-   <div class="seg" style="margin-bottom:10px"><button class="${U.own==='all'?'on':''}" onclick="A.set('own','all')">Wszystkie (${S.products.length})</button><button class="${U.own==='mine'?'on':''}" onclick="A.set('own','mine')">Moje (${mineN})</button></div>
    <input class="in" id="fq" placeholder="Szukaj produktu…" value="${esc(U.q)}" oninput="A.search(this.value)" style="margin-bottom:10px">
    <div class="chips" style="margin-bottom:8px">${['Wszystkie',...CATS.map(c=>c.n)].map(c=>`<button class="chip ${U.cat===c?'on':''}" onclick="A.set('cat','${c}')">${c==='Wszystkie'?'':CATS.find(x=>x.n===c).e+' '}${c}</button>`).join('')}</div>
    ${unknownProducts().length?`<div class="banner" onclick="A.identOpen()">❓ <span style="flex:1">${unknownProducts().length} ${unknownProducts().length===1?'produkt nie jest':'produktów nie jest'} jeszcze opisanych. Dotknij, aby uzupełnić alergeny i rodzaj.</span></div>`:''}
@@ -1328,7 +1327,7 @@ function fridgeList(){
   let l=S.products.filter(p=>(U.own==='all'||p.owner===S.me)&&(U.cat==='Wszystkie'||p.cat===U.cat)&&(!U.q||norm(p.name).includes(norm(U.q)))).sort((a,b)=>a.exp<b.exp?-1:a.exp>b.exp?1:0);
   if(!l.length)return `<div class="empty"><div class="i">🧊</div><b>Nic tu nie ma</b><p>${U.own==='mine'?'Nie masz jeszcze własnych produktów.':'Zmień filtr albo dodaj produkt.'}</p><button class="btn pri" onclick="A.productSheet()">＋ Dodaj produkt</button></div>`;
   return l.map(p=>`<div class="card tap" onclick="A.productSheet('${p.id}')" style="padding:12px"><div class="row"><div class="emo">${emoOf(p.name,p.cat)}</div>
-   <div class="grow"><b>${esc(p.name)}</b><div class="small mut">${fmtQ(p.qty,p.unit)}${p.opened?' · otwarte':''} · ${p.owner==='wspolne'?'🧺 Wspólne':'👤 '+esc(ownerName(p.owner))}</div>${prodConflicts(p.name).length?`<div class="tiny" style="color:var(--bad);font-weight:700;margin-top:2px">⚠️ alergen: ${esc(prodConflicts(p.name).join(', '))}</div>`:''}${!isKnown(p.name)&&profiles().some(x=>x.allergies.length)?`<div class="tiny" style="color:var(--warn);font-weight:700;margin-top:2px">❓ nieznany skład, sprawdź etykietę</div>`:''}</div>
+   <div class="grow"><b>${esc(p.name)}</b><div class="small mut">${fmtQ(p.qty,p.unit)}${p.opened?' · otwarte':''}</div>${prodConflicts(p.name).length?`<div class="tiny" style="color:var(--bad);font-weight:700;margin-top:2px">⚠️ alergen: ${esc(prodConflicts(p.name).join(', '))}</div>`:''}${!isKnown(p.name)&&profiles().some(x=>x.allergies.length)?`<div class="tiny" style="color:var(--warn);font-weight:700;margin-top:2px">❓ nieznany skład, sprawdź etykietę</div>`:''}</div>
    <div style="text-align:right">${expBadge(p.exp)}<div class="tiny mut" style="margin-top:4px">${fmtDate(p.exp)}</div></div></div></div>`).join('')}
 
 function lockBox(f,inner){return `<div class="lock"><div class="blur">${inner}</div><div class="lk"><div class="box"><div style="font-size:40px">🔒</div><b style="font-size:18px">${lockedFeat[f]}</b><p class="mut small">To funkcja Premium. W prototypie możesz ją włączyć jednym kliknięciem.</p>
@@ -1388,7 +1387,6 @@ function sheetView(){const s=U.sheet;if(!s)return '';let h='';
      <label class="lb">Data ważności</label><input class="in" type="date" id="fExp" value="${d.exp}">
      <div class="chips" style="margin-top:8px">${[[1,'jutro'],[3,'+3 dni'],[7,'+7 dni'],[14,'+14 dni'],[30,'+30 dni']].map(([n,l])=>`<button class="chip" onclick="document.getElementById('fExp').value='${addDays(n)}'">${l}</button>`).join('')}</div>
      <label class="row" style="margin-top:12px;gap:10px"><input type="checkbox" class="chk" id="fOpen" ${d.opened?'checked':''} onchange="A.toggleOpened(this.checked)"><span class="small">Otwarte opakowanie (skraca termin ważności)</span></label>
-     <label class="lb">Właściciel</label><div class="chips wrap" id="fOwn">${[['wspolne','🧺 Wspólne'],...S.members.map(m=>[m.id,m.e+' '+m.name+(m.id===S.me?' (Ty)':'')])].map(([k,l])=>`<button class="chip ${d.owner===k?'on':''}" onclick="A.sheetOwner('${k}')">${esc(l)}</button>`).join('')}</div>
      <label class="lb">Cena (opcjonalnie; trafia do wydatków i oszczędności)</label><input class="in" id="fPrice" type="number" min="0" step="0.01" value="${d.price||''}" placeholder="zł">
      <button class="btn pri full" style="margin-top:18px" onclick="A.saveProduct()">✓ Zapisz</button>
      ${p?`<div class="row" style="margin-top:10px"><button class="btn sec grow" onclick="A.used('${p.id}')">🍽️ Zużyte</button><button class="btn danger grow" onclick="A.trash('${p.id}')">🗑 Wyrzucone</button></div>
@@ -1464,7 +1462,7 @@ const A={
   _cook(id){const snap=snapshot();const res=cook(id,U.params.people);U.sheet={type:'rate',id,sz:res.sz,snap};render()},
   confirmYes(){const f=U.sheet.fn;U.sheet=null;f()},
   // produkty
-  productSheet(id){const p=id&&S.products.find(x=>x.id===id);U.sheet={type:'product',id:id||null,draft:p?{...p}:{name:'',qty:1,unit:'szt',cat:'Inne',exp:addDays(7),owner:U.own==='mine'?S.me:'wspolne',price:''}};render()},
+  productSheet(id){const p=id&&S.products.find(x=>x.id===id);U.sheet={type:'product',id:id||null,draft:p?{...p}:{name:'',qty:1,unit:'szt',cat:'Inne',exp:addDays(7),owner:'wspolne',price:''}};render()},
   readDraft(){const d=U.sheet.draft;d.name=$('#fName').value.trim();d.qty=parseFloat($('#fQty').value)||0;d.unit=$('#fUnit').value;d.cat=$('#fCat').value;d.exp=$('#fExp').value||addDays(7);d.price=parseFloat($('#fPrice').value)||0;d.opened=$('#fOpen')?$('#fOpen').checked:!!d.opened;return d},
   toggleOpened(v){const d=A.readDraft();d.opened=v;if(v){const o=shelfOpen(d.name);if(o!=null){const lim=addDays(o);if(d.exp>lim)d.exp=lim}}render()},
   autoCat(v){if(!U.sheet.id){const c=catOf(v);$('#fCat').value=c;const ex=PNAME.get(ingNorm(v));if(ex){const fu=$('#fUnit'),fq=$('#fQty');if(fu&&UNITS.includes(ex.unit))fu.value=ex.unit;if(fq)fq.value=ex.qty}const e=$('#fExp');if(e&&!U.sheet.expTouched)e.value=addDays(shelfDays(v,c,U.sheet.draft.opened))}},

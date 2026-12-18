@@ -143,3 +143,6 @@ Przeprojektowana warstwa wizualna: ciepłe kremowe tło, głęboka zieleń i sto
 
 ## v27
 - Usunięty wybór „Gotuję dla:” w Przepisach – zawsze liczą się wszyscy domownicy (bezpieczniej dla alergii). Liczbę porcji nadal ustawia się ręcznie.
+
+## v28
+- Usunięty wybór właściciela przy dodawaniu produktów (ręcznie i z kodu kreskowego) oraz przełącznik „Moje” w Lodówce – wszystkie produkty są wspólne.
