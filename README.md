@@ -108,3 +108,8 @@ Przeprojektowana warstwa wizualna: ciepłe kremowe tło, głęboka zieleń i sto
 - Dodano 200 produktów (301–500): pieczywo specjalne, sery, mięsa i wędliny, ryby i owoce morza, makarony i kasze świata, warzywa, grzyby, owoce, strączki, orzechy, sosy, przyprawy, mąki, buliony i płyny. Każdy ma kategorię, alergeny, „może zawierać", rodzaj (mięso/ryba/nabiał), termin ważności i opakowanie.
 - Produkty są dostępne przy dodawaniu do lodówki i na liście zakupów (z podziałem na kategorie i ostrzeżeniami o alergenach).
 - Nowe produkty mają własne dopasowania (np. masło migdałowe ≠ masło), więc nie wpływają na działanie dotychczasowych przepisów.
+
+## v19 – motyw dark luxury
+- Tło głównego ekranu: antracyt #121212; akcenty (ikony, banery, pola, przyciski, aktywne zakładki): przygaszone złoto; tekst: ciepła biel.
+- Zdjęcie na ekranie Start przyciemnione, żeby pasowało do ciemnego motywu. Kolory ostrzeżeń (alergie, termin ważności) pozostały czerwone i bursztynowe, żeby były czytelne.
+- Czcionki bez zmian (Fraunces i Inter).
