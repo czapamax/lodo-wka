@@ -124,3 +124,7 @@ Przeprojektowana warstwa wizualna: ciepłe kremowe tło, głęboka zieleń i sto
 
 ## v22 – tła na panelach Przepisy i Więcej
 - `img/przepisy.jpg` (blat z przyprawami) na ekranie Przepisy, `img/wiecej.jpg` (jasna tkanina ze złotem) na ekranie Więcej; wygaszane w motywie czarnym. Cache offline: sw.js v20.
+
+## v23 – nielubiane produkty: cały katalog 500
+- Ankieta („Czego nie lubisz?") i profil domownika: wyszukiwarka + wszystkie 500 produktów wg kategorii, licznik zaznaczonych, nadal własne wpisy.
+- Dopasowanie do przepisów: po nazwie lub po tym samym składniku w przepisach (np. „Cebula czerwona" ukrywa przepisy z cebulą).

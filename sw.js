@@ -1,5 +1,5 @@
 /* Lodówkowo – service worker: działanie offline. Żądania do innych domen nie są przechwytywane ani zapisywane. */
-const V = 'lodowkowo-v20';
+const V = 'lodowkowo-v21';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'vendor/zxing.min.js', 'data/recipes-detail.js', 'data/products.js', 'img/tlo.jpg', 'img/lodowka.jpg', 'img/przepisy.jpg', 'img/wiecej.jpg', 'fonts/fraunces-latin-wght-normal.woff2', 'fonts/fraunces-latin-ext-wght-normal.woff2', 'fonts/inter-latin-wght-normal.woff2', 'fonts/inter-latin-ext-wght-normal.woff2'];
 
 self.addEventListener('install', e => {

@@ -486,6 +486,8 @@ html[data-theme=light] #phone[data-bg=fridge]::after{background:linear-gradient(
 html[data-theme=dark] #phone[data-bg=recipes]::before,html[data-theme=dark] #phone[data-bg=more]::before{opacity:.85;filter:brightness(.55) saturate(.8) contrast(1.05)}
 html[data-theme=dark] #phone[data-bg=recipes]::after,html[data-theme=dark] #phone[data-bg=more]::after{background:linear-gradient(rgba(18,18,18,.9),rgba(18,18,18,.4) 30%,rgba(18,18,18,.25))}
 html[data-theme=light] #phone[data-bg=recipes]::after,html[data-theme=light] #phone[data-bg=more]::after{background:linear-gradient(rgba(250,248,244,.9),rgba(250,248,244,.5) 30%,rgba(250,248,244,.4))}
+
+.dsec{margin-top:10px}.dsec .lb{margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -905,7 +907,7 @@ function confl1(r,p){const k=risk(r),out=[];
   mine.filter(a=>k.al.includes(a)).forEach(a=>out.push('zawiera: '+(ALGNAME[a]||a)));
   mine.filter(a=>!k.al.includes(a)&&k.may.includes(a)).forEach(a=>out.push('może zawierać: '+(ALGNAME[a]||a)));
   if(k.unknown.length&&(mine.length||p.diet==='wege'))out.push('nie rozpoznano składnika: '+k.unknown.join(', '));
-  const dis=(p.dislikes||[]).filter(d=>r.ing.some(i=>norm(i[0]).includes(norm(d))||norm(d).includes(norm(i[0]))));
+  const dis=(p.dislikes||[]).filter(d=>PNAME.has(d)?r.ing.some(i=>canon(i[0])===canon(d)||norm(i[0]).includes(norm(d))):r.ing.some(i=>norm(i[0]).includes(norm(d))||norm(d).includes(norm(i[0]))));
   dis.forEach(d=>out.push('nielubiane: '+d));
   return out}
 // czy produkt (np. z lodówki lub zamiennik) jest bezpieczny dla ustawień
@@ -1054,6 +1056,20 @@ function render(){
 /* ---------- Ankieta ---------- */
 const ALG=[['gluten','🌾','Gluten (pszenica, żyto, jęczmień, owies)'],['laktoza','🥛','Mleko i laktoza'],['jaja','🥚','Jaja'],['orzechy','🌰','Orzechy (migdały, laskowe, włoskie…)'],['ziemne','🥜','Orzeszki ziemne'],['soja','🫘','Soja'],['ryby','🐟','Ryby'],['skorupiaki','🦐','Skorupiaki i mięczaki'],['seler','🌿','Seler'],['sezam','⚪','Sezam'],['gorczyca','🌭','Gorczyca']];
 const DISL=['cebula','papryka','szpinak','grzyby','ryby','oliwki','cukinia','ciecierzyca'];
+// wybór nielubianych: popularne + cały katalog (wg kategorii) z wyszukiwarką; kind: 'sv' (ankieta) lub 'prof' (domownik)
+function dislPicker(sel,kind){
+  const chip=(k,extra)=>`<button type="button" class="chip dchip ${sel.includes(k)?'on':''}" data-n="${esc(norm(k))}" onclick="A.dislTog(this,'${kind}')" data-v="${esc(k)}"${extra||''}>${esc(k)}</button>`;
+  const cats={};PRODUCTS.forEach(r=>{(cats[r[1]]=cats[r[1]]||[]).push(r[0])});
+  const known=new Set([...DISL,...PRODUCTS.map(r=>r[0])]);
+  const custom=sel.filter(x=>!known.has(x));
+  return `<div class="row" style="margin-top:14px"><input class="in grow" id="dislQ" placeholder="Szukaj wśród ${PRODUCTS.length} produktów…" oninput="A.dislFilter(this.value)" autocomplete="off"></div>
+   <div class="tiny mut" style="margin-top:8px">Zaznaczono: <b id="dislCnt">${sel.length}</b></div>
+   <div id="dislBox" style="max-height:46vh;overflow:auto;margin-top:6px;padding-right:2px">
+    <div class="dsec"><div class="lb">Popularne</div><div class="chips wrap">${DISL.map(k=>chip(k)).join('')}</div></div>
+    ${custom.length?`<div class="dsec"><div class="lb">Dodane przez Ciebie</div><div class="chips wrap">${custom.map(k=>chip(k)).join('')}</div></div>`:''}
+    ${Object.keys(cats).map(c=>`<div class="dsec"><div class="lb">${esc(c)}</div><div class="chips wrap">${cats[c].map(k=>chip(k)).join('')}</div></div>`).join('')}
+    <div class="tiny mut" id="dislNone" style="display:none;margin:10px 0">Brak wyników. Możesz dodać własny produkt poniżej.</div>
+   </div>`}
 const SV_N=9;
 function surveyView(){
   if(!U.sv)U.sv=JSON.parse(JSON.stringify(S.prefs));const sv=U.sv,st=U.svStep;
@@ -1069,7 +1085,7 @@ function surveyView(){
    ()=>`<h2>Alergie i nietolerancje</h2><p class="mut">Ukryjemy dania z tymi składnikami, także gdy mogą się w nich znaleźć (np. w szynce czy przyprawach). To ustawienia domyślne dla wszystkich domowników. <b>Zaznacz alergie wszystkich</b>, a potem w „Więcej → Domownicy” ustawisz każdej osobie osobno. Jeśli nikomu nic nie szkodzi, dotknij „Dalej”.</p><div class="chips wrap" style="margin-top:16px">${ALG.map(([k,i,l])=>`<button class="chip ${sv.allergies.includes(k)?'on':''}" onclick="A.svToggle('allergies','${k}')">${i} ${l}</button>`).join('')}</div>
      <p class="tiny mut" style="margin-top:14px">To pomoc, a nie gwarancja bezpieczeństwa. Alergeny liczymy ze składników przepisu, a nie z etykiety konkretnego produktu, który kupisz. <b>Zawsze czytaj skład na opakowaniu.</b> Przy ciężkiej alergii skonsultuj się z lekarzem.</p>`,
    ()=>`<h2>Czego nie lubisz?</h2><p class="mut">Pominiemy przepisy z tymi produktami.</p>
-     <div class="chips wrap" style="margin-top:16px">${[...new Set([...DISL,...sv.dislikes])].map(k=>`<button class="chip ${sv.dislikes.includes(k)?'on':''}" onclick="A.svToggle('dislikes','${esc(k)}')">${esc(k)}</button>`).join('')}</div>
+     ${dislPicker(sv.dislikes,'sv')}
      <div class="row" style="margin-top:12px"><input class="in grow" id="svDis" placeholder="Wpisz inny produkt…" onkeydown="if(event.key==='Enter')A.svAddDis()"><button class="btn sec" onclick="A.svAddDis()">Dodaj</button></div>`,
    ()=>`<h2>Ile masz czasu na gotowanie?</h2><p class="mut">W tygodniu, na jedno danie. Ustawimy filtr w przepisach.</p><div style="margin-top:16px">
      ${[[15,'⚡','Do 15 minut'],[30,'⏱️','Do 30 minut'],[60,'🕐','Do godziny'],[0,'🍲','Bez limitu']].map(([v,i,l])=>opt('time',v,i,l)).join('')}</div>`,
@@ -1397,7 +1413,7 @@ function sheetView(){const s=U.sheet;if(!s)return '';let h='';
     h=`<h3>${m.e} ${esc(m.name)}: dieta i alergie</h3><p class="mut small" style="margin:0">Zaznacz wszystko, co szkodzi tej osobie. Przepisy z tymi składnikami, także gdy mogą się w nich znaleźć, zostaną ukryte lub oznaczone.</p>
      <label class="lb" style="margin-top:12px">Dieta</label>${[['all','🍽️','Je wszystko'],['wege','🥦','Wegetariańska']].map(([k,i,l])=>`<button class="opt ${d.diet===k?'on':''}" onclick="A.profSet('diet','${k}')"><span class="i">${i}</span><span style="flex:1;text-align:left">${l}</span></button>`).join('')}
      <label class="lb" style="margin-top:12px">Alergie i nietolerancje</label><div class="chips wrap">${ALG.map(([k,i,l])=>`<button class="chip ${d.allergies.includes(k)?'on':''}" onclick="A.profTog('allergies','${k}')">${i} ${l}</button>`).join('')}</div>
-     <label class="lb" style="margin-top:12px">Czego nie lubi</label><div class="chips wrap">${DISL.map(k=>`<button class="chip ${d.dislikes.includes(k)?'on':''}" onclick="A.profTog('dislikes','${k}')">${esc(k)}</button>`).join('')}</div>
+     <label class="lb" style="margin-top:12px">Czego nie lubi</label>${dislPicker(d.dislikes,'prof')}
      <p class="tiny mut" style="margin-top:12px">To pomoc, a nie gwarancja bezpieczeństwa. Zawsze czytaj skład na opakowaniu. Przy ciężkiej alergii skonsultuj się z lekarzem.</p>
      <button class="btn pri full" onclick="A.profSave()">✓ Zapisz</button><button class="btn ghost full" style="margin-top:8px" onclick="A.profReset()">Użyj ustawień z ankiety</button>`}
   if(s.type==='catpick'){
@@ -1562,6 +1578,8 @@ const A={
   svSet(k,v){U.sv[k]=v;render()},
   svToggle(k,v){const a=U.sv[k],i=a.indexOf(v);i>=0?a.splice(i,1):a.push(v);render()},
   svAddDis(){const v=norm($('#svDis').value);if(v&&!U.sv.dislikes.includes(v))U.sv.dislikes.push(v);render()},
+  dislTog(el,kind){const a=kind==='sv'?U.sv.dislikes:U.sheet.draft.dislikes,v=el.dataset.v,i=a.indexOf(v);i>=0?a.splice(i,1):a.push(v);el.classList.toggle('on',i<0);const c=$('#dislCnt');if(c)c.textContent=a.length},
+  dislFilter(q){q=norm(q||'').trim();let any=false;document.querySelectorAll('#dislBox .dchip').forEach(b=>{const m=!q||b.dataset.n.includes(q);b.style.display=m?'':'none';if(m)any=true});document.querySelectorAll('#dislBox .dsec').forEach(s=>{s.style.display=[...s.querySelectorAll('.dchip')].some(b=>b.style.display!=='none')?'':'none'});const n=$('#dislNone');if(n)n.style.display=any?'none':''},
   svWho(k){const n={solo:1,wsp:3,para:2,rodzina:4}[k];U.sv.who=k;U.sv.people=n;render()},
   svStep(d){if(d>0&&U.svStep===SV_N-1){S.prefs=U.sv;S.prefs.asked=true;S.alerts.on=!!S.prefs.notif;U.rf.time=S.prefs.time||0;U.rf.diff=S.prefs.level==='new'?'Łatwy':'all';A.svDone('✓ Zapisano preferencje – przepisy dopasowane');return}U.svStep=Math.max(0,U.svStep+d);render()},
   svSkip(){A.svDone('Pominięto ankietę – możesz wrócić w „Więcej”')},
