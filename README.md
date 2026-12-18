@@ -118,3 +118,6 @@ Przeprojektowana warstwa wizualna: ciepłe kremowe tło, głęboka zieleń i sto
 - Więcej → Wygląd: przełącznik „Czarne / Białe". Domyślnie czarne (dark luxury), wybór zapamiętywany i zachowywany po resecie prototypu.
 - Motyw biały: ciepła biel, przygaszone złote akcenty, ciemne banery z złotem.
 - Ostrzeżenia alergenowe i terminów zachowują czerwone/bursztynowe kolory w obu motywach.
+
+## v21 – tło na panelu Lodówka
+- Zdjęcie wnętrza lodówki (`img/lodowka.jpg`) jako tło tylko na ekranie Lodówka; ściemnione w motywie czarnym, rozjaśnione w białym. Dodane do cache offline (sw.js v19).
