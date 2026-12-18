@@ -137,3 +137,6 @@ Przeprojektowana warstwa wizualna: ciepłe kremowe tło, głęboka zieleń i sto
 
 ## v25 – poprawka graficzna
 - Pola wyboru (jednostka, kategoria) w Lodówce i na Liście zakupów: naprawiony wzór ze złotych strzałek zamiast jednej strzałki (oba motywy).
+
+## v26
+- Nowy produkt: Pinsa (gotowa) w katalogu (Pieczywo, gluten, 45 dni, 1 szt.) – teraz 501 produktów.
