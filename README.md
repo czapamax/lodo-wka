@@ -140,3 +140,6 @@ Przeprojektowana warstwa wizualna: ciepłe kremowe tło, głęboka zieleń i sto
 
 ## v26
 - Nowy produkt: Pinsa (gotowa) w katalogu (Pieczywo, gluten, 45 dni, 1 szt.) – teraz 501 produktów.
+
+## v27
+- Usunięty wybór „Gotuję dla:” w Przepisach – zawsze liczą się wszyscy domownicy (bezpieczniej dla alergii). Liczbę porcji nadal ustawia się ręcznie.

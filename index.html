@@ -713,7 +713,7 @@ function seed(){return{
 };}
 let S;
 try{S=JSON.parse(localStorage.getItem('lodowkowo'));if(!S||S.v!==4)S=seed()}catch(e){S=seed()}
-S.custom=S.custom||{};S.theme=S.theme==='light'?'light':'dark';S.opts=S.opts||{off:false};S.eanMemo=S.eanMemo||{};S.receipts=S.receipts||[];S.prefs=Object.assign({who:'',time:0,level:'ok',budget:0,notif:true,asked:false},S.prefs);if(S.prefs.diet!=='all')S.prefs.diet='wege';S.alerts=S.alerts||{on:true,days:3,time:'18:00'};
+S.custom=S.custom||{};S.eaters=null;S.theme=S.theme==='light'?'light':'dark';S.opts=S.opts||{off:false};S.eanMemo=S.eanMemo||{};S.receipts=S.receipts||[];S.prefs=Object.assign({who:'',time:0,level:'ok',budget:0,notif:true,asked:false},S.prefs);if(S.prefs.diet!=='all')S.prefs.diet='wege';S.alerts=S.alerts||{on:true,days:3,time:'18:00'};
 const save=()=>{try{localStorage.setItem('lodowkowo',JSON.stringify(S))}catch(e){}};
 const applyTheme=()=>{const t=S.theme==='light'?'light':'dark';document.documentElement.setAttribute('data-theme',t);const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',t==='light'?'#faf8f4':'#121212')};
 const U={expPeriod:'month',expOpen:null,screen:'start',params:{},stack:[],sheet:null,q:'',cat:'Wszystkie',own:'all',rf:{time:0,diff:'all',meal:'all'},showRest:false,survey:false,sv:null,svStep:0,
@@ -897,7 +897,7 @@ const consentOk=()=>!!(S.consent&&S.consent.v>=CONSENT_V);
 // profil żywieniowy domownika; nieustawiony = ustawienia z ankiety (bezpieczny domyślny wybór)
 const profOf=m=>m.profiled?{id:m.id,name:m.name,diet:m.diet==='wege'?'wege':'all',allergies:m.allergies||[],dislikes:m.dislikes||[],profiled:true}:{id:m.id,name:m.name,diet:S.prefs.diet,allergies:S.prefs.allergies||[],dislikes:S.prefs.dislikes||[],profiled:false};
 function profiles(){const all=(S.members||[]).map(profOf);if(!all.length)return[{name:'Dom',diet:S.prefs.diet,allergies:S.prefs.allergies||[],dislikes:S.prefs.dislikes||[]}];
-  const ids=S.eaters;const sel=ids&&ids.length?all.filter(p=>ids.includes(p.id)):all;return sel.length?sel:all}
+  return all}
 // łączy komunikaty: jeśli dotyczą wszystkich, bez imion; inaczej z imionami
 function groupMsgs(P,fn){if(P.length<2)return fn(P[0]);const m=new Map();P.forEach(p=>fn(p).forEach(c=>{if(!m.has(c))m.set(c,[]);m.get(c).push(p.name)}));
   return [...m].map(([c,n])=>n.length===P.length?c:n.join(', ')+': '+c)}
@@ -1184,7 +1184,7 @@ recipes(){const g=recipeGroups(true);const p=S.prefs;const PF=profiles();
   const pref=[PF.some(x=>x.diet==='wege')?'wegetariańskie':null,...[...new Set(PF.flatMap(x=>x.allergies))].map(a=>'bez: '+(ALGNAME[a]||a)),...[...new Set(PF.flatMap(x=>x.dislikes))].map(d=>'bez: '+d)].filter(Boolean);
   return{title:'Przepisy',body:`
    ${prefsBanner()}
-   ${S.members.length>1?`<div class="small mut" style="margin:0 2px 4px">Gotuję dla:</div><div class="chips wrap" style="margin-bottom:10px"><button class="chip ${!S.eaters||!S.eaters.length?'on':''}" onclick="A.eat('all')">👨‍👩‍👧 Wszyscy</button>${S.members.map(m=>`<button class="chip ${S.eaters&&S.eaters.includes(m.id)?'on':''}" onclick="A.eat('${m.id}')">${m.e} ${esc(m.name)}${m.profiled?'':' ⚠️'}</button>`).join('')}</div>`:''}
+
    <div class="chips" style="margin-bottom:8px">${[[0,'⏱ Każdy czas'],[15,'≤ 15 min'],[30,'≤ 30 min'],[60,'≤ 60 min']].map(([v,l])=>`<button class="chip ${U.rf.time===v?'on':''}" onclick="A.rf('time',${v})">${l}</button>`).join('')}</div>
    <div class="chips" style="margin-bottom:8px">${[['all','🍽 Wszystkie'],['śniadanie','🍳 Śniadania'],['obiad','🍝 Obiady'],['kolacja','🌙 Kolacje']].map(([v,l])=>`<button class="chip ${U.rf.meal===v?'on':''}" onclick="A.rf('meal','${v}')">${l}</button>`).join('')}</div>
    <div class="chips" style="margin-bottom:10px">${[['all','📊 Każdy poziom'],['Łatwy','Łatwy'],['Średni','Średni'],['Trudny','Trudny']].map(([v,l])=>`<button class="chip ${U.rf.diff===v?'on':''}" onclick="A.rf('diff','${v}')">${l}</button>`).join('')}</div>
