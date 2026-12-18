@@ -146,3 +146,6 @@ Przeprojektowana warstwa wizualna: ciepłe kremowe tło, głęboka zieleń i sto
 
 ## v28
 - Usunięty wybór właściciela przy dodawaniu produktów (ręcznie i z kodu kreskowego) oraz przełącznik „Moje” w Lodówce – wszystkie produkty są wspólne.
+
+## v29
+- Domownicy: usunięte liczniki produktów na osobę, przycisk „To ja” i opisy o produktach „czyichś”; pokazuje się tylko licznik „Wspólne”. Dane demo i zapisane produkty są wspólne.

@@ -696,13 +696,13 @@ function seed(){return{
   members:[{id:'m1',name:'Ja',e:'🙂'},{id:'m2',name:'Ola',e:'👩'},{id:'m3',name:'Kuba',e:'🧑'}],
   prefs:{people:2,diet:'all',allergies:[],dislikes:[],who:'',time:0,level:'ok',budget:0,notif:true,asked:false},
   products:[
-    P('Mleko',1,'l','Nabiał',2,'wspolne',3.6),P('Jajka',10,'szt','Nabiał',9,'wspolne',11),P('Ser żółty',200,'g','Nabiał',5,'m2',7.5),
-    P('Jogurt naturalny',400,'g','Nabiał',1,'m1',4.2),P('Masło',200,'g','Nabiał',20,'wspolne',7.9),P('Śmietana 18%',200,'ml','Nabiał',4,'wspolne',3.5),
-    P('Pierś z kurczaka',600,'g','Mięso i ryby',1,'wspolne',17),P('Pomidory',5,'szt','Warzywa',3,'wspolne',7),P('Papryka',3,'szt','Warzywa',4,'m1',6),
+    P('Mleko',1,'l','Nabiał',2,'wspolne',3.6),P('Jajka',10,'szt','Nabiał',9,'wspolne',11),P('Ser żółty',200,'g','Nabiał',5,'wspolne',7.5),
+    P('Jogurt naturalny',400,'g','Nabiał',1,'wspolne',4.2),P('Masło',200,'g','Nabiał',20,'wspolne',7.9),P('Śmietana 18%',200,'ml','Nabiał',4,'wspolne',3.5),
+    P('Pierś z kurczaka',600,'g','Mięso i ryby',1,'wspolne',17),P('Pomidory',5,'szt','Warzywa',3,'wspolne',7),P('Papryka',3,'szt','Warzywa',4,'wspolne',6),
     P('Cebula',4,'szt','Warzywa',25,'wspolne',2.5),P('Czosnek',2,'szt','Warzywa',30,'wspolne',3),P('Cukinia',1,'szt','Warzywa',2,'wspolne',4),
-    P('Szpinak',150,'g','Warzywa',1,'m1',6.5),P('Banany',3,'szt','Owoce',0,'m3',4),P('Jabłka',4,'szt','Owoce',12,'wspolne',5),
+    P('Szpinak',150,'g','Warzywa',1,'wspolne',6.5),P('Banany',3,'szt','Owoce',0,'wspolne',4),P('Jabłka',4,'szt','Owoce',12,'wspolne',5),
     P('Chleb',1,'szt','Pieczywo',2,'wspolne',6),P('Makaron',500,'g','Produkty suche',200,'wspolne',5),P('Ryż',1,'kg','Produkty suche',300,'wspolne',6),
-    P('Passata pomidorowa',500,'ml','Produkty suche',90,'wspolne',5),P('Tortille',4,'szt','Pieczywo',6,'m2',8),P('Ciecierzyca',400,'g','Produkty suche',180,'m1',4.5),
+    P('Passata pomidorowa',500,'ml','Produkty suche',90,'wspolne',5),P('Tortille',4,'szt','Pieczywo',6,'wspolne',8),P('Ciecierzyca',400,'g','Produkty suche',180,'wspolne',4.5),
     P('Mąka',1,'kg','Produkty suche',120,'wspolne',3.5)],
   shopping:[{id:uid('s'),name:'Płatki owsiane',qty:500,unit:'g',done:false,src:'ręcznie'}],
   favs:['r2','r9'],ratings:{r2:5,r6:4},plan:{},
@@ -713,7 +713,7 @@ function seed(){return{
 };}
 let S;
 try{S=JSON.parse(localStorage.getItem('lodowkowo'));if(!S||S.v!==4)S=seed()}catch(e){S=seed()}
-S.custom=S.custom||{};S.eaters=null;S.theme=S.theme==='light'?'light':'dark';S.opts=S.opts||{off:false};S.eanMemo=S.eanMemo||{};S.receipts=S.receipts||[];S.prefs=Object.assign({who:'',time:0,level:'ok',budget:0,notif:true,asked:false},S.prefs);if(S.prefs.diet!=='all')S.prefs.diet='wege';S.alerts=S.alerts||{on:true,days:3,time:'18:00'};
+S.custom=S.custom||{};S.eaters=null;(S.products||[]).forEach(p=>{p.owner='wspolne'});S.theme=S.theme==='light'?'light':'dark';S.opts=S.opts||{off:false};S.eanMemo=S.eanMemo||{};S.receipts=S.receipts||[];S.prefs=Object.assign({who:'',time:0,level:'ok',budget:0,notif:true,asked:false},S.prefs);if(S.prefs.diet!=='all')S.prefs.diet='wege';S.alerts=S.alerts||{on:true,days:3,time:'18:00'};
 const save=()=>{try{localStorage.setItem('lodowkowo',JSON.stringify(S))}catch(e){}};
 const applyTheme=()=>{const t=S.theme==='light'?'light':'dark';document.documentElement.setAttribute('data-theme',t);const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',t==='light'?'#faf8f4':'#121212')};
 const U={expPeriod:'month',expOpen:null,screen:'start',params:{},stack:[],sheet:null,q:'',cat:'Wszystkie',own:'all',rf:{time:0,diff:'all',meal:'all'},showRest:false,survey:false,sv:null,svStep:0,
@@ -1288,11 +1288,10 @@ settings(){const a=S.alerts;const pr=S.products.filter(p=>daysLeft(p.exp)<=a.day
    <button class="btn sec full" style="margin-top:18px" onclick="A.pushSim()">🔔 Wyślij testowe powiadomienie</button>
    ${notifCard()}`:''}`}},
 
-members(){return{title:'Domownicy',body:`<p class="mut small">Jedna wspólna lodówka dla całego domu. Każdy produkt może być „wspólny” albo czyjś. Każda osoba ma własną dietę i alergie, a przepisy sprawdzamy dla tych, dla kogo gotujesz.</p>
-   ${S.members.map(m=>{const n=S.products.filter(p=>p.owner===m.id).length;return `<div class="li"><div class="av">${m.e}</div><div class="grow"><b>${esc(m.name)}</b> ${m.id===S.me?'<span class="tag g">to Ty</span>':''}<div class="tiny mut">${n} produktów</div>
-     <div class="tiny" style="margin-top:3px;${m.profiled?'color:var(--g3)':'color:var(--warn);font-weight:700'}">${m.profiled?profLine(m):'⚠️ Dieta i alergie nie ustawione, używamy ustawień z ankiety'}</div>
+members(){return{title:'Domownicy',body:`<p class="mut small">Jedna wspólna lodówka dla całego domu. Każda osoba ma własną dietę i alergie, a przepisy sprawdzamy dla wszystkich domowników naraz.</p>
+   ${S.members.map(m=>{return `<div class="li"><div class="av">${m.e}</div><div class="grow"><b>${esc(m.name)}</b>     <div class="tiny" style="margin-top:3px;${m.profiled?'color:var(--g3)':'color:var(--warn);font-weight:700'}">${m.profiled?profLine(m):'⚠️ Dieta i alergie nie ustawione, używamy ustawień z ankiety'}</div>
      <button class="btn sm sec" style="margin-top:6px" onclick="A.openProf('${m.id}')">🥗 Dieta i alergie</button></div>
-    ${m.id!==S.me?`<button class="btn sm sec" onclick="A.setMe('${m.id}')">To ja</button><button class="btn sm ghost" onclick="A.delMember('${m.id}')" aria-label="Usuń">🗑</button>`:''}</div>`}).join('')}
+    ${m.id!==S.me?`<button class="btn sm ghost" onclick="A.delMember('${m.id}')" aria-label="Usuń">🗑</button>`:''}</div>`}).join('')}
    <div class="li"><div class="av">🧺</div><div class="grow"><b>Wspólne</b><div class="tiny mut">${S.products.filter(p=>p.owner==='wspolne').length} produktów</div></div></div>
    <div class="h2">Dodaj domownika</div><div class="row"><input class="in grow" id="memIn" placeholder="Imię" onkeydown="if(event.key==='Enter')A.addMember()"><button class="btn pri" onclick="A.addMember()">Dodaj</button></div>
    <div class="card" style="margin-top:14px"><b>Zaproś do lodówki</b><div class="mut small" style="margin:4px 0 10px">Udostępnij kod domownikom (symulacja).</div>
@@ -1325,7 +1324,7 @@ more(){const it=(sc,i,l,sub,pro)=>`<div class="li" onclick="A.go('${sc}')"><div 
 
 function fridgeList(){
   let l=S.products.filter(p=>(U.own==='all'||p.owner===S.me)&&(U.cat==='Wszystkie'||p.cat===U.cat)&&(!U.q||norm(p.name).includes(norm(U.q)))).sort((a,b)=>a.exp<b.exp?-1:a.exp>b.exp?1:0);
-  if(!l.length)return `<div class="empty"><div class="i">🧊</div><b>Nic tu nie ma</b><p>${U.own==='mine'?'Nie masz jeszcze własnych produktów.':'Zmień filtr albo dodaj produkt.'}</p><button class="btn pri" onclick="A.productSheet()">＋ Dodaj produkt</button></div>`;
+  if(!l.length)return `<div class="empty"><div class="i">🧊</div><b>Nic tu nie ma</b><p>Zmień filtr albo dodaj produkt.</p><button class="btn pri" onclick="A.productSheet()">＋ Dodaj produkt</button></div>`;
   return l.map(p=>`<div class="card tap" onclick="A.productSheet('${p.id}')" style="padding:12px"><div class="row"><div class="emo">${emoOf(p.name,p.cat)}</div>
    <div class="grow"><b>${esc(p.name)}</b><div class="small mut">${fmtQ(p.qty,p.unit)}${p.opened?' · otwarte':''}</div>${prodConflicts(p.name).length?`<div class="tiny" style="color:var(--bad);font-weight:700;margin-top:2px">⚠️ alergen: ${esc(prodConflicts(p.name).join(', '))}</div>`:''}${!isKnown(p.name)&&profiles().some(x=>x.allergies.length)?`<div class="tiny" style="color:var(--warn);font-weight:700;margin-top:2px">❓ nieznany skład, sprawdź etykietę</div>`:''}</div>
    <div style="text-align:right">${expBadge(p.exp)}<div class="tiny mut" style="margin-top:4px">${fmtDate(p.exp)}</div></div></div></div>`).join('')}
