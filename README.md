@@ -113,3 +113,8 @@ Przeprojektowana warstwa wizualna: ciepłe kremowe tło, głęboka zieleń i sto
 - Tło głównego ekranu: antracyt #121212; akcenty (ikony, banery, pola, przyciski, aktywne zakładki): przygaszone złoto; tekst: ciepła biel.
 - Zdjęcie na ekranie Start przyciemnione, żeby pasowało do ciemnego motywu. Kolory ostrzeżeń (alergie, termin ważności) pozostały czerwone i bursztynowe, żeby były czytelne.
 - Czcionki bez zmian (Fraunces i Inter).
+
+## v20 – wybór tła (czarne / białe)
+- Więcej → Wygląd: przełącznik „Czarne / Białe". Domyślnie czarne (dark luxury), wybór zapamiętywany i zachowywany po resecie prototypu.
+- Motyw biały: ciepła biel, przygaszone złote akcenty, ciemne banery z złotem.
+- Ostrzeżenia alergenowe i terminów zachowują czerwone/bursztynowe kolory w obu motywach.
