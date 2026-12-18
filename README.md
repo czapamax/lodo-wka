@@ -128,3 +128,9 @@ Przeprojektowana warstwa wizualna: ciepłe kremowe tło, głęboka zieleń i sto
 ## v23 – nielubiane produkty: cały katalog 500
 - Ankieta („Czego nie lubisz?") i profil domownika: wyszukiwarka + wszystkie 500 produktów wg kategorii, licznik zaznaczonych, nadal własne wpisy.
 - Dopasowanie do przepisów: po nazwie lub po tym samym składniku w przepisach (np. „Cebula czerwona" ukrywa przepisy z cebulą).
+
+## v24 – spójność składników, gramatury, posiłki
+- Każdy z 142 przepisów ma pole `meal` (śniadanie / obiad / kolacja); filtry w Przepisach obejmują całą bazę.
+- Dopasowanie produktów do składników: koniec fałszywych par (sardynki ≠ pomidor, sałata masłowa ≠ masło, granat ≠ parmezan, sok jabłkowy ≠ jabłko, serek śmietankowy ≠ śmietana, olej sezamowy ≠ rzepakowy itd.). Rodziny rozdzielone wg realnych zamienników (np. orzechy każdy osobno, cięcia mięsa, bułki/chleb/bagietka, ryże specjalne). Realne zamienniki pokazywane są jako „zamiennik” (SUBS).
+- 83 produkty z jednostką „opak” mają teraz gramaturę (g/ml/szt), więc przepis sprawdza ilość.
+- Wskazówki bezpieczeństwa (`safety`) dopisane do 41 przepisów, które ich nie miały.
