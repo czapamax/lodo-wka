@@ -94,4 +94,4 @@ Dodano przepisy r95–r106 (caprese, grzanki z hummusem, pasta jajeczna, sałatk
 
 ## Tło ze zdjęciem (v14)
 
-Zdjęcie `img/tlo.jpg` jest tłem aplikacji. W „Więcej → Wygląd” można wybrać: tylko na Starcie (domyślnie), wszędzie (na innych ekranach delikatnie przygaszone) lub wyłączone.
+Zdjęcie `img/tlo.jpg` jest tłem aplikacji. Tło jest widoczne tylko na ekranie Start.
